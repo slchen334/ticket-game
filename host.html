@@ -2342,7 +2342,7 @@ const crowd = () => {
 
 </script><script>
 (() => {
-const BROKERS = ["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const BROKERS = ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 const STUDENT_URL = "https://slchen334.github.io/ticket-game/";
 // 大螢幕和手機之間的連線：極簡 MQTT 3.1.1 over WebSocket（只用 QoS 0）
 const randomId = n => Array.from(globalThis.crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
@@ -2551,7 +2551,7 @@ let room = randomId(5), broker = -1, g = randomId(3), pids = new Map(), sent = n
 function save() { try { sessionStorage.setItem(SAVE, JSON.stringify({ room, broker, g, pids: [...pids], G: { ...G, players: [...G.players] } })); } catch {} }
 try { // 不小心重新整理時，接回原本那一場
   const s = JSON.parse(sessionStorage.getItem(SAVE));
-  if (s && s.broker >= 0 && s.broker < BROKERS.length) { ({ room, broker, g } = s); pids = new Map(s.pids); G = { ...s.G, players: new Map(s.G.players) }; }
+  if (s && s.G.players.length && s.broker >= 0 && s.broker < BROKERS.length) { ({ room, broker, g } = s); pids = new Map(s.pids); G = { ...s.G, players: new Map(s.G.players) }; }
 } catch {}
 const base = () => 'ticketgame/' + room;
 
@@ -2571,7 +2571,6 @@ function sendMine(pid, force) {
   if (net.publish(base() + '/p/' + pid, { ...v, g, seq })) sent.set(pid, { seq, j });
 }
 function receive(topic, m) {
-  if (m.k === 'echo') { if (m.id === room) connected(); return; }
   if (typeof m.pid !== 'string' || !/^[0-9a-f]{24}$/.test(m.pid)) return;
   const to = base() + '/p/' + m.pid;
   if (m.k === 'join') {
@@ -2586,22 +2585,22 @@ try { // 用 Worker 計時：切到其他視窗時，瀏覽器不會讓遊戲變
   new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),300)']))).onmessage = step;
 } catch { setInterval(step, 300); }
 
-let onConnected = () => {};
-function connected() { online = true; if (STUDENT_URL) urls = [STUDENT_URL + '#' + room + '.' + broker]; onConnected(); }
-function connect(i) { // 送一則訊息給自己，確定真的能轉送才採用
-  return new Promise(ok => {
-    net = mqtt(BROKERS[i], [base() + '/up'], () => net && net.publish(base() + '/up', { k: 'echo', id: room }), receive, () => { online = false; });
-    broker = i; const n = net, t = setTimeout(() => { n.stop(); ok(false); }, 7000);
-    onConnected = () => { clearTimeout(t); onConnected = () => {}; ok(true); };
-  });
+function connected() { online = true; problem = ''; urls = [STUDENT_URL + '#' + room + '.' + broker]; }
+function client(i, onEcho) { // 送一則訊息給自己，收得到才算真的接通
+  const up = base() + '/up';
+  const c = mqtt(BROKERS[i], [up], () => c.publish(up, { k: 'echo', id: room }), (topic, m) => {
+    if (m.k === 'echo') { if (m.id === room) { onEcho && onEcho(c); if (net === c) connected(); } } else if (net === c) receive(topic, m);
+  }, () => { if (net === c) online = false; });
+  return c;
 }
+const race = () => new Promise(done => { // 全部同時連，最先接通的勝出
+  const all = BROKERS.map((_, i) => client(i, c => { if (net) return; net = c; broker = i; all.forEach(x => x !== c && x.stop()); done(true); }));
+  setTimeout(() => { if (!net) { all.forEach(x => x.stop()); done(false); } }, 20000);
+});
 (async () => {
   if (!STUDENT_URL) return; // 學生頁面還沒發布，不連線
-  if (broker >= 0) { net = mqtt(BROKERS[broker], [base() + '/up'], () => net.publish(base() + '/up', { k: 'echo', id: room }), receive, () => { online = false; }); return; }
-  for (;;) {
-    for (let i = 0; i < BROKERS.length; i++) if (await connect(i)) return;
-    problem = '連不上網路，請確認這台電腦可以上網（會自動重試）'; broker = -1;
-  }
+  if (broker >= 0) { net = client(broker); return; }
+  while (!(await race())) problem = '連不上網路，請確認這台電腦可以上網（會自動重試）';
 })();
 
 window.fetch = async (u, o) => {

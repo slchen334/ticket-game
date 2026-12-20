@@ -43,7 +43,7 @@ const crowd = () => {
 
 </script><script>
 (() => {
-const BROKERS = ["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const BROKERS = ["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 // 大螢幕和手機之間的連線：極簡 MQTT 3.1.1 over WebSocket（只用 QoS 0）
 const randomId = n => Array.from(globalThis.crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
 
