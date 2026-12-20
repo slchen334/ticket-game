@@ -117,7 +117,7 @@ function studentFetch(room, broker) {
   return async (u, o) => {
     if (u === '/api/join') {
       use(randomId(12));
-      for (let i = 0; i < 60 && !mine; i++) { if (i % 20 === 0) up({ k: 'join' }); await wait(100); if (none) break; }
+      for (let i = 0; i < 150 && !mine; i++) { if (i % 20 === 0) up({ k: 'join' }); await wait(100); if (none) break; }
       return mine ? res({ t: pid }) : res({ error: '連不上大螢幕，請再按一次' }, 400);
     }
     if (u === '/api/act') {
@@ -192,10 +192,10 @@ function lobby() {
   t = null; store.removeItem('t'); key = 'join'; $('card').hidden = true; $('time').textContent = ''; $('name').textContent = '搶門票';
   $('box').innerHTML = pic('singer') + '<h1>你最愛的歌手要開唱了，票卻不夠！</h1><button class="main" id="j">加入遊戲</button>';
   $('j').onclick = async () => {
-    $('j').disabled = true; $('msg').textContent = '';
+    $('j').disabled = true; $('j').textContent = '加入中…'; $('msg').textContent = '';
     try { const r = await post('/api/join', {}); if (r.t) { t = r.t; store.setItem('t', t); key = ''; return load(); } $('msg').textContent = r.error; }
     catch { $('msg').textContent = '連線失敗，請再按一次'; }
-    $('j').disabled = false;
+    $('j').disabled = false; $('j').textContent = '加入遊戲';
   };
 }
 const gain = n => (n < 0 ? '虧 ' : '賺 ') + m(Math.abs(n));
