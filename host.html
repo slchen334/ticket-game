@@ -2547,6 +2547,7 @@ function hostAct(b) {
 // 大螢幕：遊戲規則在這個網頁裡執行，手機透過轉送服務連進來
 // （build-web.js 會把 server.js 的規則放在這段之前，STUDENT_URL 和 BROKERS 也由它帶入）
 const SAVE = 'ticketgame3';
+addEventListener('pagehide', () => { if (online) save(); }); // 重新整理前存下最後一刻
 let room = randomId(5), broker = -1, g = randomId(3), pids = new Map(), sent = new Map(), urls = [], net = null, online = false, problem = '';
 function save() { try { sessionStorage.setItem(SAVE, JSON.stringify({ room, broker, g, pids: [...pids], G: { ...G, players: [...G.players] } })); } catch {} }
 try { // 不小心重新整理時，接回原本那一場
