@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>搶門票</title><script>
+// 插圖：全部是向量圖，不需要外部圖片
+const INK = '#1B1436', PINK = '#E0245E', TEAL = '#0E9C97', SKIN = '#FFD2B0', PALE = '#FFF6DC';
+const svg = s => `<svg viewBox="0 0 300 300" aria-hidden="true">${s}</svg>`;
+const FACES = { 企鵝: '🐧', 水獺: '🦦', 柴犬: '🐕', 貓熊: '🐼', 海豚: '🐬', 狐狸: '🦊', 無尾熊: '🐨', 刺蝟: '🦔', 浣熊: '🦝', 兔子: '🐰', 白鯨: '🐳', 松鼠: '🐿️' };
+const face = name => FACES[name.split(' ')[0]] || '🙂';
+const ticket = (x, y, r, s = 1, c = '#fff') => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-70-38H70V-12A12 12 0 0 0 70 12V38H-70V12A12 12 0 0 0-70-12Z" fill="${c}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M34-34V34" stroke="${INK}" stroke-width="4" stroke-dasharray="7 7"/><path d="M-18-22l7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z" fill="${PINK}"/></g>`;
+const note = (x, y, c) => `<path d="M${x} ${y}v-34l26-6v32" fill="none" stroke="${c}" stroke-width="6"/><ellipse cx="${x - 7}" cy="${y}" rx="9" ry="7" fill="${c}"/><ellipse cx="${x + 19}" cy="${y - 8}" rx="9" ry="7" fill="${c}"/>`;
+const ART = {
+  singer: svg(`<path d="M110 0 20 270H280L190 0Z" fill="${PALE}" opacity=".75"/><ellipse cx="150" cy="272" rx="135" ry="22" fill="${INK}"/><ellipse cx="150" cy="264" rx="135" ry="22" fill="${TEAL}"/>
+    <path d="M132 190 122 262M168 190 180 262" stroke="${INK}" stroke-width="18" stroke-linecap="round"/><path d="M112 128Q150 108 188 128L200 206H100Z" fill="${PINK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+    <path class="wave" d="M184 134 232 62" stroke="${SKIN}" stroke-width="17" stroke-linecap="round"/><path d="M116 136 92 112 128 98" fill="none" stroke="${SKIN}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M102 78Q100 26 150 26T198 78L206 122Q150 138 94 122Z" fill="${INK}"/><circle cx="150" cy="80" r="37" fill="${SKIN}"/><path d="M112 74Q124 44 162 50 186 54 188 76 160 70 150 58 138 74 112 74Z" fill="${INK}"/>
+    <circle cx="138" cy="82" r="4.500" fill="${INK}"/><circle cx="164" cy="82" r="4.500" fill="${INK}"/><ellipse cx="148" cy="100" rx="8" ry="9" fill="#9C1440"/><path d="M128 100 136 110" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><circle cx="125" cy="97" r="10" fill="#8C93A8" stroke="${INK}" stroke-width="4"/>
+    ${note(40, 110, INK)}${note(244, 150, PINK)}`),
+  tickets: svg(ticket(150, 92, -12, 1.5, PALE) + ticket(150, 196, 9, 1.65)),
+  box: svg(ticket(96, 74, -24, .8) + ticket(206, 66, 20, .8, PALE) + ticket(150, 98, -4, .9) + `<path d="M48 136H252V272H48Z" fill="${PINK}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M34 116H266V150H34Z" fill="${TEAL}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><circle cx="150" cy="212" r="38" fill="#fff" stroke="${INK}" stroke-width="6"/><text x="150" y="229" font-size="46" font-weight="800" text-anchor="middle" fill="${INK}">抽</text>`),
+  scalper: svg(`<path d="M62 290Q60 178 150 172T238 290Z" fill="${TEAL}" stroke="${INK}" stroke-width="7"/><path d="M130 176 150 218 170 176Z" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="150" cy="122" r="52" fill="${SKIN}" stroke="${INK}" stroke-width="6"/><path d="M76 90H224" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M100 88 108 36Q150 22 192 36L200 88Z" fill="${INK}"/><path d="M103 74H197" stroke="${PINK}" stroke-width="12"/>
+    <path d="M104 108H196L188 134H160L152 114 142 134H112Z" fill="${INK}"/><path d="M126 148Q150 168 178 144" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><g class="wave">${ticket(52, 190, -34, .62)}${ticket(46, 214, -10, .62, PALE)}</g>${ticket(252, 206, 22, .62)}<circle cx="70" cy="240" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="5"/><circle cx="232" cy="240" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="5"/>`),
+  gavel: svg(`<ellipse cx="124" cy="262" rx="96" ry="20" fill="${INK}"/><path d="M44 226H204V256H44Z" fill="${PINK}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><g class="knock"><path d="M150 138 268 232" stroke="${INK}" stroke-width="28" stroke-linecap="round"/><path d="M150 138 268 232" stroke="#D98B3F" stroke-width="15" stroke-linecap="round"/><g transform="rotate(-51 132 122)"><path d="M62 82H202V162H62Z" fill="#D98B3F" stroke="${INK}" stroke-width="7"/><path d="M52 74H84V170H52ZM180 74H212V170H180Z" fill="${TEAL}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/></g></g><path d="M34 168 12 150M66 188 52 162M20 206H0" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`),
+  scale: svg(`<path d="M150 46V252M96 258H204" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><g class="tilt"><path d="M48 84H252" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M56 86 24 176M56 86 92 176M244 86 208 176M244 86 278 176" stroke="${INK}" stroke-width="4"/><path d="M14 176H102Q94 212 58 212T14 176Z" fill="${PINK}" stroke="${INK}" stroke-width="6"/><path d="M198 176H288Q280 212 243 212T198 176Z" fill="${TEAL}" stroke="${INK}" stroke-width="6"/><circle cx="58" cy="152" r="23" fill="#FFB400" stroke="${INK}" stroke-width="6"/><text x="58" y="162" font-size="27" font-weight="800" text-anchor="middle" fill="${INK}">$</text><path d="M243 172C208 146 224 122 243 138 262 122 278 146 243 172Z" fill="${PINK}" stroke="${INK}" stroke-width="5"/></g><circle cx="150" cy="46" r="15" fill="#fff" stroke="${INK}" stroke-width="7"/>`),
+  vote: svg(`<g class="wave">${ticket(150, 84, -10, 1.05)}</g><path d="M44 142H256V276H44Z" fill="${TEAL}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M32 124H268V158H32Z" fill="${PINK}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M92 141H208" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M112 216 140 242 192 188" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>`),
+  trophy: svg(`<path d="M88 66H40Q38 134 104 144M212 66H260Q262 134 196 144" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M82 42H218Q220 168 150 178 80 168 82 42Z" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M150 178V224" stroke="${INK}" stroke-width="20"/><path d="M94 226H206V264H94Z" fill="${PINK}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M150 66l14 28 31 4-23 21 6 31-28-15-28 15 6-31-23-21 31-4Z" fill="${PINK}"/>${note(30, 220, TEAL)}${note(250, 214, INK)}`)
+};
+// 需求圖：每個價格有多少人想買，虛線是票數
+const demand = (hist, K, n) => {
+  const h = hist.slice(-6), w = v => v / n * 150, x = 100;
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="每個價格想買的人數"><text x="0" y="22" font-size="19" font-weight="700" fill="${INK}">價格</text>${h.map((r, i) => `<text x="0" y="${70 + i * 41}" font-size="21" font-weight="700" fill="${INK}">${r.price.toLocaleString()}</text><rect x="${x}" y="${50 + i * 41}" width="${Math.max(2, w(r.n))}" height="28" fill="${r.n > K ? PINK : TEAL}"/><text x="${x + w(r.n) + 7}" y="${71 + i * 41}" font-size="21" font-weight="700" fill="${INK}">${r.n} 人</text>`).join('')}<path d="M${x + w(K)} 32V${50 + h.length * 41}" stroke="${INK}" stroke-width="4" stroke-dasharray="8 6"/><text x="${x + w(K)}" y="22" font-size="19" font-weight="700" text-anchor="middle" fill="${INK}">票 ${K} 張</text></svg>`;
+};
+// 成交價走勢，虛線是原價
+const trend = (trades, face) => {
+  const v = trades.map(t => t.price), top = Math.max(...v, face) * 1.1, y = p => 262 - p / top * 220, x = i => 62 + (v.length < 2 ? 110 : i / (v.length - 1) * 220);
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="成交價走勢"><text x="0" y="20" font-size="20" font-weight="700" fill="${INK}">成交價走勢</text><path d="M58 34V262H292" fill="none" stroke="${INK}" stroke-width="4"/><path d="M58 ${y(face)}H292" stroke="${INK}" stroke-width="3" stroke-dasharray="8 6"/><text x="0" y="${y(face) + 6}" font-size="17" font-weight="700" fill="${INK}">原價</text><path d="M${v.map((p, i) => x(i) + ' ' + y(p)).join('L')}" fill="none" stroke="${PINK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(v.length - 1)}" cy="${y(v[v.length - 1])}" r="9" fill="${PINK}" stroke="${INK}" stroke-width="4"/><text x="175" y="290" font-size="18" text-anchor="middle" fill="${INK}">共 ${v.length} 筆，由左到右</text></svg>`;
+};
+const CROWN = `<svg class="crown" viewBox="0 0 120 84" aria-hidden="true"><path d="M12 74 6 22 36 46 60 8 84 46 114 22 108 74Z" fill="#FFB400" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><circle cx="60" cy="56" r="8" fill="${PINK}"/><circle cx="32" cy="60" r="6" fill="${TEAL}"/><circle cx="88" cy="60" r="6" fill="${TEAL}"/></svg>`;
+// 觀眾席：一排人頭、舉起的手和螢光棒
+const crowd = () => {
+  let s = ''; const c = [PINK, TEAL, '#fff'];
+  for (let i = 0; i < 41; i++) { const x = i * 40 + 8, h = [34, 22, 29, 17, 26][i % 5]; s += `<circle cx="${x}" cy="${88 - h}" r="17"/><rect x="${x - 25}" y="${100 - h}" width="50" height="60" rx="22"/>`; if (i % 4 === 1) s += `<path d="M${x + 20} 92 ${x + 25} 40" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M${x + 25} 38 ${x + 31} 8" stroke="${c[i % 3]}" stroke-width="8" stroke-linecap="round"/>`; }
+  return `<svg viewBox="0 0 1600 110" preserveAspectRatio="none" fill="${INK}" aria-hidden="true">${s}</svg>`;
+};
+
+</script><script>
+(() => {
+const BROKERS = ["wss://mqtt.eclipseprojects.io:443/mqtt","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+// 大螢幕和手機之間的連線：極簡 MQTT 3.1.1 over WebSocket（只用 QoS 0）
+const randomId = n => Array.from(globalThis.crypto.getRandomValues(new Uint8Array(n)), b => b.toString(16).padStart(2, '0')).join('');
+
+function mqtt(url, topics, onOpen, onMessage, onClose) {
+  const enc = new TextEncoder(), dec = new TextDecoder(), subs = new Set(topics);
+  const str = s => { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; };
+  let ws, buf = new Uint8Array(0), ready = false, stopped = false, last = 0, pid = 0, timer;
+  const send = (head, body) => {
+    const len = []; let n = body.length;
+    do { let b = n % 128; n = Math.floor(n / 128); if (n) b |= 128; len.push(b); } while (n);
+    ws.send(new Uint8Array([head, ...len, ...body]));
+  };
+  const sub = t => { pid = pid % 65535 + 1; send(0x82, [pid >> 8, pid & 255, ...str(t), 0]); };
+  const packet = (head, b) => {
+    const type = head >> 4;
+    if (type === 2) { if (b[1] !== 0) return ws.close(); ready = true; subs.forEach(sub); onOpen && onOpen(); }
+    if (type === 3) { const n = b[0] << 8 | b[1]; let m; try { m = JSON.parse(dec.decode(b.subarray(2 + n))); } catch { return; } if (m && typeof m === 'object') onMessage(dec.decode(b.subarray(2, 2 + n)), m); }
+  };
+  const data = chunk => { // 一個封包可能分成好幾段，也可能好幾個黏在一起
+    const all = new Uint8Array(buf.length + chunk.length); all.set(buf); all.set(chunk, buf.length); buf = all;
+    for (;;) {
+      let len = 0, mul = 1, i = 1, done = false;
+      for (; i < buf.length && i < 5; i++) { len += (buf[i] & 127) * mul; mul *= 128; if (!(buf[i] & 128)) { i++; done = true; break; } }
+      if (!done || buf.length < i + len) return;
+      const head = buf[0], body = buf.subarray(i, i + len); buf = buf.slice(i + len); packet(head, body);
+    }
+  };
+  function open() {
+    if (stopped) return;
+    buf = new Uint8Array(0); ready = false; last = Date.now();
+    const w = ws = new WebSocket(url, 'mqtt'); w.binaryType = 'arraybuffer';
+    w.onopen = () => send(0x10, [...str('MQTT'), 4, 2, 0, 60, ...str('tg' + randomId(8))]);
+    w.onmessage = e => { if (w !== ws) return; last = Date.now(); data(new Uint8Array(e.data)); };
+    w.onclose = () => { if (w !== ws) return; ready = false; onClose && onClose(); if (!stopped) setTimeout(open, 1000 + Math.random() * 1500); };
+  }
+  timer = setInterval(() => {
+    if (Date.now() - last > 45000) { const w = ws; w.onclose(); w.close(); } else if (ready) send(0xC0, []);
+  }, 20000);
+  open();
+  return {
+    get ready() { return ready; },
+    publish(t, o) { if (!ready) return false; send(0x30, [...str(t), ...enc.encode(JSON.stringify(o))]); return true; },
+    subscribe(t) { if (!subs.has(t)) { subs.add(t); if (ready) sub(t); } },
+    unsubscribe(t) { subs.delete(t); },
+    poke() { // 懷疑斷線時：3 秒內沒有任何回應就重新連線
+      if (!ready) return; const w = ws, t = Date.now(); try { send(0xC0, []); } catch {}
+      setTimeout(() => { if (w === ws && last < t) { w.onclose(); w.close(); } }, 3000);
+    },
+    stop() { stopped = true; clearInterval(timer); ws.close(); }
+  };
+}
+// 學生手機：把 play.html 的 fetch 換成透過轉送服務和大螢幕溝通
+function studentFetch(room, broker) {
+  const base = 'ticketgame/' + room, acks = new Map(), wait = ms => new Promise(r => setTimeout(r, ms));
+  let pid = null, mine = null, none = false, shared = null, at = 0, seq = 0;
+  const net = mqtt(broker, [base + '/s'], () => hi(), (topic, m) => {
+    if (topic === base + '/s') { shared = m; at = Date.now(); }
+    else if (topic === base + '/p/' + pid) {
+      if (m.ack) { const f = acks.get(m.ack); acks.delete(m.ack); f && f(m.r); }
+      else if (m.none) none = true;
+      else { mine = m; none = false; }
+    }
+  });
+  const up = o => net.publish(base + '/up', { pid, ...o });
+  function hi() { if (pid) up({ k: 'hi', seq: mine ? mine.seq : 0 }); } // 補回漏掉的訊息
+  setInterval(hi, 8000);
+  setInterval(() => { if (at && Date.now() - at > 6000) net.poke(); }, 4000); // 大螢幕每 2 秒會送一次訊息
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) { net.poke(); hi(); } }); // 手機解鎖
+  const use = id => { if (pid) net.unsubscribe(base + '/p/' + pid); pid = id; mine = null; none = false; net.subscribe(base + '/p/' + pid); };
+  const res = (o, status = 200) => ({ status, ok: status < 400, json: async () => o });
+  return async (u, o) => {
+    if (u === '/api/join') {
+      use(randomId(12));
+      for (let i = 0; i < 60 && !mine; i++) { if (i % 20 === 0) up({ k: 'join' }); await wait(100); if (none) break; }
+      return mine ? res({ t: pid }) : res({ error: '連不上大螢幕，請再按一次' }, 400);
+    }
+    if (u === '/api/act') {
+      const b = JSON.parse(o.body), id = ++seq + '-' + randomId(3);
+      const r = await new Promise((ok, no) => { acks.set(id, ok); if (!up({ k: 'act', id, type: b.type, v: b.v })) no(); setTimeout(no, 5000); });
+      return res(r, r.error ? 400 : 200);
+    }
+    const t = u.split('t=')[1];
+    if (t !== pid) { use(t); hi(); }
+    if (none || (mine && shared && mine.g !== shared.g)) return res({ error: 'join' }, 404);
+    if (!mine || !shared || Date.now() - at > 8000) throw new Error('offline');
+    return res({ ...shared, ...mine });
+  };
+}
+
+const [room, i] = location.hash.slice(1).split('.');
+if (/^[0-9a-f]{10}$/.test(room) && BROKERS[i]) window.fetch = studentFetch(room, BROKERS[i]);
+else window.fetch = async () => ({ status: 400, json: async () => ({ error: '請重新掃描大螢幕上的 QR code' }) });
+addEventListener('hashchange', () => location.reload());
+})();
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#FFC93C;color:#1B1436;font:18px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:460px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;font-weight:700;font-size:20px}
+.card{background:#fff;border:4px solid #1B1436;border-radius:14px;padding:12px 18px;position:relative}
+.card::before,.card::after{content:"";position:absolute;top:50%;width:22px;height:22px;margin-top:-11px;border:4px solid #1B1436;border-radius:50%;background:#FFC93C}
+.card::before{left:-15px;clip-path:inset(0 0 0 50%)}.card::after{right:-15px;clip-path:inset(0 50% 0 0)}
+.card b{display:block;font-size:38px;line-height:1.2;color:#B80F45;font-variant-numeric:tabular-nums}
+h1{font-size:28px;line-height:1.35;margin:8px 0 0}
+p{margin:0}
+button{font:inherit;font-size:21px;font-weight:700;width:100%;min-height:64px;border:3px solid #1B1436;border-radius:14px;background:#fff;color:#1B1436;padding:10px;touch-action:manipulation}
+button.main{background:#E0245E;color:#fff;min-height:96px;font-size:28px;box-shadow:0 6px 0 #1B1436}
+button.main:active{transform:translateY(5px);box-shadow:none}
+button.main.sel,button.sel{background:#1B1436;color:#fff}
+button:disabled{background:#E9C76A;color:#5C4A1C;box-shadow:none}
+button:focus-visible{outline:4px solid #0E9C97;outline-offset:2px}
+#box{display:flex;flex-direction:column;gap:14px}
+#msg{color:#A30D2C;font-weight:700;min-height:1.6em}
+.big{font-size:48px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.mk{font-size:16px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:72px;flex:none;font-size:32px;line-height:1}
+.step .big{flex:1;text-align:center;font-size:38px;white-space:nowrap}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:#E0245E}
+.pic svg{display:block;width:min(62vw,250px);height:min(62vw,250px);margin:auto;overflow:visible}
+.face{font-size:120px;line-height:1.1;text-align:center}
+.wave{transform-box:fill-box;transform-origin:50% 90%;animation:wave 1.4s ease-in-out infinite alternate}
+@keyframes wave{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+[hidden]{display:none!important}
+</style></head>
+<body><main>
+<header><span id="name">搶門票</span><span id="time"></span></header>
+<div class="card" id="card" hidden>這張票，你最多願意付<b id="val"></b></div>
+<div id="box"></div><p id="msg" role="status"></p>
+</main>
+<script>
+const $ = i => document.getElementById(i), OPT = ['抽籤', '先到先得', '價高者得'];
+const m = n => (n < 0 ? '−' : '') + Math.abs(n).toLocaleString() + ' 元';
+let store; try { store = location.search === '?try' ? sessionStorage : localStorage; /* ?try：同一台電腦可開多個學生 */ store.getItem('t'); } catch { store = { getItem: () => null, setItem() {}, removeItem() {} }; }
+let t = store.getItem('t'), key = '', S = null, busy = false;
+const post = async (u, b) => (await fetch(u, { method: 'POST', body: JSON.stringify(b) })).json();
+async function act(type, v) {
+  if (busy) return; busy = true; $('msg').textContent = '';
+  try { const r = await post('/api/act', { t, type, v }); if (r.error && r.error !== 'join') $('msg').textContent = r.error; }
+  catch { $('msg').textContent = '連線不穩，請再按一次'; }
+  busy = false; await load();
+}
+function lobby() {
+  t = null; store.removeItem('t'); key = 'join'; $('card').hidden = true; $('time').textContent = ''; $('name').textContent = '搶門票';
+  $('box').innerHTML = pic('singer') + '<h1>你最愛的歌手要開唱了，票卻不夠！</h1><button class="main" id="j">加入遊戲</button>';
+  $('j').onclick = async () => {
+    $('j').disabled = true; $('msg').textContent = '';
+    try { const r = await post('/api/join', {}); if (r.t) { t = r.t; store.setItem('t', t); key = ''; return load(); } $('msg').textContent = r.error; }
+    catch { $('msg').textContent = '連線失敗，請再按一次'; }
+    $('j').disabled = false;
+  };
+}
+const gain = n => (n < 0 ? '虧 ' : '賺 ') + m(Math.abs(n));
+let amt = 1000, amtFor = '';
+function setAmt(v) { // 調整掛單價格
+  amt = Math.min(6000, Math.max(100, v)); if (!$('amt')) return;
+  $('amt').textContent = m(amt); $('rg').value = amt;
+  $('why').textContent = S.won ? `賣掉${gain(amt - S.face)}，留著看${gain(S.value - S.face)}。` : amt > S.value ? `比你願意付的還貴，買到會${gain(S.value - amt)}。` : `用這個價格買到，${gain(S.value - amt)}。`;
+}
+function stepper(s, side) {
+  if (amtFor !== s.name + side) { amtFor = s.name + side; amt = side === 'sell' ? 1500 : s.face; }
+  setTimeout(() => setAmt(amt));
+  return `<p>買價比賣價高或相同，就會成交。</p><p class="mk">最高買價 <b id="high"></b>｜最低賣價 <b id="low"></b></p><div class="step"><button onclick="setAmt(amt-100)" aria-label="減 100 元">−</button><span class="big" id="amt"></span><button onclick="setAmt(amt+100)" aria-label="加 100 元">＋</button></div><input type="range" id="rg" min="100" max="6000" step="100" aria-label="價格" oninput="setAmt(+this.value)"><p id="why"></p>`;
+}
+const hint = (p, v) => p > v ? `比你願意付的還貴，買了會虧 ${m(p - v)}。` : `買到就賺 ${m(v - p)}。`;
+const pic = n => `<div class="pic">${ART[n]}</div>`;
+const earned = n => n < 0 ? `<p>虧了</p><p class="big">${m(-n)}</p>` : `<p>你賺到</p><p class="big">${m(n)}</p>`;
+function view(s) {
+  const p = s.phase;
+  if (p === 'lobby') return `<div class="face">${face(s.name)}</div><h1>你是「${s.name}」</h1><p>等待開始，請不要關掉這一頁。</p>`;
+  if (p === 'rules') return '<h1>記住上面的數字，先別告訴別人</h1><p>用越便宜的價格拿到票，賺越多。</p>' + pic('tickets');
+  if (p === 'vote1' || p === 'vote2') {
+    const c = p === 'vote1' ? s.v1 : s.v2;
+    return '<h1>票不夠時，怎麼分最公平？</h1>' + (s.closed ? '<p>投票結束，看大螢幕。</p>'
+      : OPT.map((o, i) => `<button class="${c === i ? 'sel' : ''}" onclick="act('vote',${i})">${['🎲', '⏰', '💰'][i]} ${o}</button>`).join(''));
+  }
+  if (p === 'lottery') return s.won ? pic('tickets') + '<h1>恭喜，你抽中了！</h1><p>你用原價 1,000 元買到票。</p><p>留著看，還是賣掉賺錢？選了一個，就要放棄另一個，這是<b>機會成本</b>。</p>' : pic('box') + '<h1>可惜，沒抽中</h1><p>別急，等一下可以跟別人買。</p>';
+  if (p === 'resale') {
+    if (s.soldFor !== null) return pic('scalper') + `<h1>成交！賣了 ${m(s.soldFor)}</h1>` + earned(s.s1) + '<p>有錢可賺，你就願意賣，這是<b>誘因</b>。</p>';
+    if (s.holds && !s.won) return pic('tickets') + `<h1>成交！花 ${m(s.paid)} 買到</h1>` + earned(s.s1) + '<p>賣的人和你都覺得划算，交易才會發生。</p>';
+    if (s.closed) return s.holds ? '<h1>你把票留下來</h1>' + earned(s.s1) : '<h1>這次沒有票</h1><p>下一回合再來。</p>';
+    if (s.won) return '<h1>最低多少錢，你才願意賣？</h1>' + stepper(s, 'sell') + (s.ask ? `<p>✓ 已掛單：最低 <b>${m(s.ask)}</b> 賣，等買家出價</p>` : '')
+      + `<button class="main" onclick="act('ask',amt)">${s.ask ? '改價格' : '掛單賣出'}</button><button onclick="act('ask',null)" ${s.ask ? '' : 'disabled'}>${s.ask ? '取消，自己留著' : '沒掛單，票就留著'}</button>`;
+    if (s.pass) return '<h1>你決定不買</h1><p>不買也是一種選擇。</p><button onclick="act(\'pass\',false)">我改變主意了</button>';
+    return '<h1>你最高願意花多少錢買？</h1>' + stepper(s, 'buy') + (s.offer ? `<p>✓ 已掛單：最高 <b>${m(s.offer)}</b> 買，等賣家降價</p>` : '')
+      + `<button class="main" onclick="act('offer',amt)">${s.offer ? '改價格' : '掛單買進'}</button><button onclick="act('pass',true)">不買，退出</button>`;
+  }
+  if (p === 'auction') {
+    if (s.won2) return pic('singer') + '<h1>你搶到票了！</h1>' + (s.choice ? '' : '<p>上一個價格你說要買，剩下的票抽中了你。</p>') + earned(s.s2) + (s.s2 < 0 ? '<p>你付的錢，比你願意付的還多。</p>' : '<p>你願意付的價格減掉實際付的錢，就是你賺到的，叫做<b>消費者剩餘</b>。</p>');
+    if (s.closed) return '<h1>這次沒有買到票</h1><p>看大螢幕，最後的價格是多少？</p>';
+    if (!s.in) return '<h1>你退出了</h1><p>價格越高，想買的人越少，這就是<b>需求</b>。</p><p>看大螢幕，價格會漲到多少？</p>';
+    if (s.stage === 'show') return '<h1>你還在搶！</h1><p>想買的人比票多，價格要漲了。</p>';
+    return `<h1>這個價格，你要買嗎？</h1><p class="big">${m(s.price)}</p><button class="main ${s.choice === true ? 'sel' : ''}" onclick="act('bid',true)">${s.choice === true ? '✓ ' : ''}買</button><button class="${s.choice === false ? 'sel' : ''}" onclick="act('bid',false)">${s.choice === false ? '✓ ' : ''}退出</button><p>${hint(s.price, s.value)}</p><p>${s.choice === null ? '時間到還沒按，就算退出。' : '已收到，等其他人決定。'}</p>`;
+  }
+  if (['all', 'podium', 'final'].includes(p)) return `<div class="face">${face(s.name)}</div><h1>第 ${s.rank} 名</h1>` + earned(s.s1 + s.s2);
+  return pic('scale') + '<h1>看大螢幕</h1>';
+}
+async function load() {
+  if (!t) { if (key !== 'join') lobby(); return; }
+  try {
+    const r = await fetch('/api/me?t=' + t); if (r.status === 404) return lobby();
+    const s = S = await r.json(), k = [s.phase, s.closed, s.v1, s.v2, s.won, s.holds, s.ask, s.offer, s.soldFor, s.in, s.pass, s.choice, s.stage, s.phase === 'auction' && s.price, s.won2, s.rank].join();
+    if (k !== key) { $('msg').textContent = ''; key = k; $('box').innerHTML = view(s); }
+    $('name').textContent = face(s.name) + ' ' + s.name; $('val').textContent = m(s.value); $('card').hidden = s.phase === 'lobby';
+    $('time').textContent = s.left ? '剩 ' + s.left + ' 秒' : '';
+    if ($('low')) { $('low').textContent = s.low ? m(s.low) : '無'; $('high').textContent = s.high ? m(s.high) : '無'; }
+    if ($('msg').textContent === '重新連線中…') $('msg').textContent = '';
+  } catch { $('msg').textContent = '重新連線中…'; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+(async function loop() { await load(); setTimeout(loop, (S && S.phase === 'auction' ? 600 : 1100) + Math.random() * 300); })();
+</script></body></html>
