@@ -2557,34 +2557,44 @@ try { // 不小心重新整理時，接回原本那一場
 const base = () => 'ticketgame/' + room;
 
 const SHARED = ['phase', 'closed', 'left', 'stage', 'low', 'price', 'high', 'face'];
-let lastShared = '', sharedAt = 0;
-function sendShared(force) {
-  const s = lowest(), o = { g, phase: G.phase, closed: G.closed, left: left(), stage: G.stage, low: s ? s.ask : null, price: G.price, high: best() ? best().offer : null, face: FACE };
-  const j = JSON.stringify(o);
-  if ((force || j !== lastShared || Date.now() - sharedAt > 2000) && net.publish(base() + '/s', o)) { lastShared = j; sharedAt = Date.now(); }
-}
-function sendMine(pid, force) {
+// 免費的轉送服務會限制每秒訊息數，所以所有人的更新合併成一則，每秒最多 5 則
+let lastShared = '', sharedAt = 0, num = 0;
+const pending = new Map(), acked = new Map(); // 短代號 → 待送的更新；pid → 最後一次回覆
+const short = pid => pid.slice(0, 8);
+const queue = (pid, o) => pending.set(short(pid), { ...pending.get(short(pid)), ...o });
+function queueMine(pid, force) {
   const v = playerView(G.players.get(pids.get(pid)));
   SHARED.forEach(k => delete v[k]);
   const j = JSON.stringify(v), old = sent.get(pid) || { seq: 0, j: '' };
   if (!force && j === old.j) return;
   const seq = j === old.j ? old.seq : old.seq + 1;
-  if (net.publish(base() + '/p/' + pid, { ...v, g, seq })) sent.set(pid, { seq, j });
+  sent.set(pid, { seq, j }); queue(pid, { m: { ...v, g, seq } });
+}
+function flush() {
+  const s = lowest(), o = { g, phase: G.phase, closed: G.closed, left: left(), stage: G.stage, low: s ? s.ask : null, price: G.price, high: best() ? best().offer : null, face: FACE };
+  const j = JSON.stringify(o);
+  if (!pending.size && j === lastShared && Date.now() - sharedAt < 2000) return;
+  if (net.publish(base() + '/s', { ...o, n: num + 1, u: Object.fromEntries(pending) })) { num++; pending.clear(); lastShared = j; sharedAt = Date.now(); }
 }
 function receive(topic, m) {
   if (typeof m.pid !== 'string' || !/^[0-9a-f]{24}$/.test(m.pid)) return;
-  const to = base() + '/p/' + m.pid;
+  const known = pids.has(m.pid);
   if (m.k === 'join') {
-    if (!pids.has(m.pid)) { if (G.players.size >= 400) return; pids.set(m.pid, join()); }
-    sendShared(true); sendMine(m.pid, true);
-  } else if (!pids.has(m.pid)) net.publish(to, m.k === 'act' ? { ack: m.id, r: { error: 'join' } } : { none: 1 });
-  else if (m.k === 'hi') { const s = sent.get(m.pid); if (!s || s.seq !== m.seq) sendMine(m.pid, true); }
-  else if (m.k === 'act') { const r = act(G.players.get(pids.get(m.pid)), m.type, m.v); sendMine(m.pid); net.publish(to, { ack: m.id, r }); }
+    if (!known) { if (G.players.size >= 400) return; pids.set(m.pid, join()); }
+    queueMine(m.pid, true);
+  } else if (!known) queue(m.pid, { none: 1 });
+  else if (m.k === 'hi') { const s = sent.get(m.pid); if (!s || s.seq !== m.seq) queueMine(m.pid, true); }
+  else if (m.k === 'act') {
+    let a = acked.get(m.pid);
+    if (!a || a[0] !== m.id) { a = [m.id, act(G.players.get(pids.get(m.pid)), m.type, m.v)]; acked.set(m.pid, a); queueMine(m.pid); } // 重送的不會重複執行
+    queue(m.pid, { a });
+  }
 }
-const step = () => { tick(); if (!online) return; sendShared(); pids.forEach((_, p) => sendMine(p)); save(); };
+const step = () => { tick(); if (!online) return; pids.forEach((_, p) => queueMine(p)); flush(); };
 try { // 用 Worker 計時：切到其他視窗時，瀏覽器不會讓遊戲變慢
-  new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),300)']))).onmessage = step;
-} catch { setInterval(step, 300); }
+  new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),200)']))).onmessage = step;
+} catch { setInterval(step, 200); }
+setInterval(() => { if (online) save(); }, 1000);
 
 function connected() { online = true; problem = ''; urls = [STUDENT_URL + '#' + room + '.' + broker]; }
 function client(i, onEcho) { // 送一則訊息給自己，收得到才算真的接通
@@ -2609,7 +2619,7 @@ window.fetch = async (u, o) => {
   tick();
   if (!o) return res({ ...hostView(), offline: !online, wait: !STUDENT_URL ? '學生頁面還沒有發布，QR code 尚未啟用' : problem, tryUrl: urls[0] && urls[0].replace('#', '?try#') });
   const b = JSON.parse(o.body), r = hostAct(b);
-  if (b.action === 'reset') { g = randomId(3); pids.clear(); sent.clear(); sendShared(true); save(); }
+  if (b.action === 'reset') { g = randomId(3); pids.clear(); sent.clear(); pending.clear(); acked.clear(); flush(); save(); }
   return res(r, r.error ? 400 : 200);
 };
 })();

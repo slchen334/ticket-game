@@ -100,19 +100,19 @@ function studentFetch(room, broker) {
   const base = 'ticketgame/' + room, acks = new Map(), wait = ms => new Promise(r => setTimeout(r, ms));
   let pid = null, mine = null, none = false, joining = false, shared = null, at = 0, seq = 0;
   const net = mqtt(broker, [base + '/s'], () => hi(), (topic, m) => {
-    if (topic === base + '/s') { shared = m; at = Date.now(); }
-    else if (topic === base + '/p/' + pid) {
-      if (m.ack) { const f = acks.get(m.ack); acks.delete(m.ack); f && f(m.r); }
-      else if (m.none) none = !joining; // 加入途中收到的「不認識你」不算數
-      else { mine = m; none = false; }
-    }
+    if (shared && m.g === shared.g && m.n > shared.n + 1) setTimeout(hi, Math.random() * 1500); // 中間漏了訊息
+    shared = m; at = Date.now();
+    const u = m.u && m.u[pid && pid.slice(0, 8)];
+    if (!u) return;
+    if (u.m) { mine = u.m; none = false; } else if (u.none) none = !joining; // 加入途中收到的「不認識你」不算數
+    if (u.a) { const f = acks.get(u.a[0]); acks.delete(u.a[0]); f && f(u.a[1]); }
   });
   const up = o => net.publish(base + '/up', { pid, ...o });
   function hi() { if (pid && !joining) up({ k: 'hi', seq: mine ? mine.seq : 0 }); } // 補回漏掉的訊息
-  setInterval(hi, 8000);
+  setInterval(hi, 12000 + Math.random() * 4000);
   setInterval(() => { if (at && Date.now() - at > 6000) net.poke(); }, 4000); // 大螢幕每 2 秒會送一次訊息
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) { net.poke(); hi(); } }); // 手機解鎖
-  const use = id => { if (pid) net.unsubscribe(base + '/p/' + pid); pid = id; mine = null; none = false; net.subscribe(base + '/p/' + pid); };
+  const use = id => { pid = id; mine = null; none = false; };
   const res = (o, status = 200) => ({ status, ok: status < 400, json: async () => o });
   return async (u, o) => {
     if (u === '/api/join') {
@@ -123,7 +123,9 @@ function studentFetch(room, broker) {
     }
     if (u === '/api/act') {
       const b = JSON.parse(o.body), id = ++seq + '-' + randomId(3);
-      const r = await new Promise((ok, no) => { acks.set(id, ok); if (!up({ k: 'act', id, type: b.type, v: b.v })) no(); setTimeout(no, 5000); });
+      const send = () => up({ k: 'act', id, type: b.type, v: b.v });
+      let again;
+      const r = await new Promise((ok, no) => { acks.set(id, ok); send(); again = setInterval(send, 2000); setTimeout(no, 7000); }).finally(() => { clearInterval(again); acks.delete(id); });
       return res(r, r.error ? 400 : 200);
     }
     const t = u.split('t=')[1];
