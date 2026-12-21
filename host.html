@@ -2304,23 +2304,63 @@ const INK = '#1B1436', PINK = '#E0245E', TEAL = '#0E9C97', SKIN = '#FFD2B0', PAL
 const svg = s => `<svg viewBox="0 0 300 300" aria-hidden="true">${s}</svg>`;
 const FACES = { 企鵝: '🐧', 水獺: '🦦', 柴犬: '🐕', 貓熊: '🐼', 海豚: '🐬', 狐狸: '🦊', 無尾熊: '🐨', 刺蝟: '🦔', 浣熊: '🦝', 兔子: '🐰', 白鯨: '🐳', 松鼠: '🐿️' };
 const face = name => FACES[name.split(' ')[0]] || '🙂';
-const ticket = (x, y, r, s = 1, c = '#fff') => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-70-38H70V-12A12 12 0 0 0 70 12V38H-70V12A12 12 0 0 0-70-12Z" fill="${c}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M34-34V34" stroke="${INK}" stroke-width="4" stroke-dasharray="7 7"/><path d="M-18-22l7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2Z" fill="${PINK}"/></g>`;
-const note = (x, y, c) => `<path d="M${x} ${y}v-34l26-6v32" fill="none" stroke="${c}" stroke-width="6"/><ellipse cx="${x - 7}" cy="${y}" rx="9" ry="7" fill="${c}"/><ellipse cx="${x + 19}" cy="${y - 8}" rx="9" ry="7" fill="${c}"/>`;
+const BLUSH = '#FF8FB1', GOLD = '#FFB400', FUR = '#A9ADC4';
+// 可愛臉：亮晶晶的大眼睛、腮紅、小嘴巴（會眨眼）
+const kawaii = (x, y, s = 1, mouth = 'smile') => {
+  const eye = ex => `<ellipse cx="${ex}" cy="${y}" rx="${6.5 * s}" ry="${8.5 * s}" fill="${INK}"/><circle cx="${ex + 2.4 * s}" cy="${y - 3.4 * s}" r="${2.8 * s}" fill="#fff"/><circle cx="${ex - 2 * s}" cy="${y + 3 * s}" r="${1.3 * s}" fill="#fff"/>`;
+  const m = {
+    smile: `<path d="M${x - 7 * s} ${y + 9 * s}Q${x} ${y + 17 * s} ${x + 7 * s} ${y + 9 * s}" fill="none" stroke="${INK}" stroke-width="${3.6 * s}" stroke-linecap="round"/>`,
+    open: `<path d="M${x - 8 * s} ${y + 8 * s}Q${x} ${y + 26 * s} ${x + 8 * s} ${y + 8 * s}Z" fill="#B3123F" stroke="${INK}" stroke-width="${3 * s}" stroke-linejoin="round"/><ellipse cx="${x}" cy="${y + 15 * s}" rx="${4 * s}" ry="${2.6 * s}" fill="#FF7A9C"/>`,
+    cat: `<path d="M${x - 9 * s} ${y + 9 * s}q${4.5 * s} ${6 * s} ${9 * s} 0q${4.5 * s} ${6 * s} ${9 * s} 0" fill="none" stroke="${INK}" stroke-width="${3.4 * s}" stroke-linecap="round" stroke-linejoin="round"/>`
+  }[mouth];
+  return `<ellipse cx="${x - 27 * s}" cy="${y + 11 * s}" rx="${8 * s}" ry="${5 * s}" fill="${BLUSH}" opacity=".85"/><ellipse cx="${x + 27 * s}" cy="${y + 11 * s}" rx="${8 * s}" ry="${5 * s}" fill="${BLUSH}" opacity=".85"/><g class="blink">${eye(x - 16 * s)}${eye(x + 16 * s)}</g>${m}`;
+};
+// 閃亮星星、愛心、音符
+const spark = (x, y, r, c = '#fff') => `<path class="twinkle" d="M${x} ${y - r}Q${x + r * .18} ${y - r * .18} ${x + r} ${y}Q${x + r * .18} ${y + r * .18} ${x} ${y + r}Q${x - r * .18} ${y + r * .18} ${x - r} ${y}Q${x - r * .18} ${y - r * .18} ${x} ${y - r}Z" fill="${c}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+const heart = (x, y, s, c = PINK) => `<path d="M${x} ${y + 9 * s}C${x - 16 * s} ${y - 2 * s} ${x - 10 * s} ${y - 16 * s} ${x} ${y - 7 * s}C${x + 10 * s} ${y - 16 * s} ${x + 16 * s} ${y - 2 * s} ${x} ${y + 9 * s}Z" fill="${c}" stroke="${INK}" stroke-width="${3 * s}" stroke-linejoin="round"/>`;
+const note = (x, y, c) => `<g class="float"><path d="M${x} ${y}v-30l24-6v28" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><ellipse cx="${x - 6}" cy="${y}" rx="9" ry="7" fill="${c}" stroke="${INK}" stroke-width="3"/><ellipse cx="${x + 18}" cy="${y - 8}" rx="9" ry="7" fill="${c}" stroke="${INK}" stroke-width="3"/></g>`;
+// 有臉的門票
+const ticket = (x, y, r, s = 1, c = '#fff', mouth = 'smile') => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-66-38H66Q74-38 74-30V-12A12 12 0 0 0 74 12V30Q74 38 66 38H-66Q-74 38-74 30V12A12 12 0 0 0-74-12V-30Q-74-38-66-38Z" fill="${c}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M38-30V30" stroke="${INK}" stroke-width="4" stroke-dasharray="6 7" stroke-linecap="round"/>${kawaii(-12, -6, .9, mouth)}<path d="M56-6l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1Z" fill="${PINK}"/></g>`;
 const ART = {
-  singer: svg(`<path d="M110 0 20 270H280L190 0Z" fill="${PALE}" opacity=".75"/><ellipse cx="150" cy="272" rx="135" ry="22" fill="${INK}"/><ellipse cx="150" cy="264" rx="135" ry="22" fill="${TEAL}"/>
-    <path d="M132 190 122 262M168 190 180 262" stroke="${INK}" stroke-width="18" stroke-linecap="round"/><path d="M112 128Q150 108 188 128L200 206H100Z" fill="${PINK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
-    <path class="wave" d="M184 134 232 62" stroke="${SKIN}" stroke-width="17" stroke-linecap="round"/><path d="M116 136 92 112 128 98" fill="none" stroke="${SKIN}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M102 78Q100 26 150 26T198 78L206 122Q150 138 94 122Z" fill="${INK}"/><circle cx="150" cy="80" r="37" fill="${SKIN}"/><path d="M112 74Q124 44 162 50 186 54 188 76 160 70 150 58 138 74 112 74Z" fill="${INK}"/>
-    <circle cx="138" cy="82" r="4.500" fill="${INK}"/><circle cx="164" cy="82" r="4.500" fill="${INK}"/><ellipse cx="148" cy="100" rx="8" ry="9" fill="#9C1440"/><path d="M128 100 136 110" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><circle cx="125" cy="97" r="10" fill="#8C93A8" stroke="${INK}" stroke-width="4"/>
-    ${note(40, 110, INK)}${note(244, 150, PINK)}`),
-  tickets: svg(ticket(150, 92, -12, 1.5, PALE) + ticket(150, 196, 9, 1.65)),
-  box: svg(ticket(96, 74, -24, .8) + ticket(206, 66, 20, .8, PALE) + ticket(150, 98, -4, .9) + `<path d="M48 136H252V272H48Z" fill="${PINK}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M34 116H266V150H34Z" fill="${TEAL}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><circle cx="150" cy="212" r="38" fill="#fff" stroke="${INK}" stroke-width="6"/><text x="150" y="229" font-size="46" font-weight="800" text-anchor="middle" fill="${INK}">抽</text>`),
-  scalper: svg(`<path d="M62 290Q60 178 150 172T238 290Z" fill="${TEAL}" stroke="${INK}" stroke-width="7"/><path d="M130 176 150 218 170 176Z" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="150" cy="122" r="52" fill="${SKIN}" stroke="${INK}" stroke-width="6"/><path d="M76 90H224" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M100 88 108 36Q150 22 192 36L200 88Z" fill="${INK}"/><path d="M103 74H197" stroke="${PINK}" stroke-width="12"/>
-    <path d="M104 108H196L188 134H160L152 114 142 134H112Z" fill="${INK}"/><path d="M126 148Q150 168 178 144" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><g class="wave">${ticket(52, 190, -34, .62)}${ticket(46, 214, -10, .62, PALE)}</g>${ticket(252, 206, 22, .62)}<circle cx="70" cy="240" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="5"/><circle cx="232" cy="240" r="15" fill="${SKIN}" stroke="${INK}" stroke-width="5"/>`),
-  gavel: svg(`<ellipse cx="124" cy="262" rx="96" ry="20" fill="${INK}"/><path d="M44 226H204V256H44Z" fill="${PINK}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><g class="knock"><path d="M150 138 268 232" stroke="${INK}" stroke-width="28" stroke-linecap="round"/><path d="M150 138 268 232" stroke="#D98B3F" stroke-width="15" stroke-linecap="round"/><g transform="rotate(-51 132 122)"><path d="M62 82H202V162H62Z" fill="#D98B3F" stroke="${INK}" stroke-width="7"/><path d="M52 74H84V170H52ZM180 74H212V170H180Z" fill="${TEAL}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/></g></g><path d="M34 168 12 150M66 188 52 162M20 206H0" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`),
-  scale: svg(`<path d="M150 46V252M96 258H204" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><g class="tilt"><path d="M48 84H252" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M56 86 24 176M56 86 92 176M244 86 208 176M244 86 278 176" stroke="${INK}" stroke-width="4"/><path d="M14 176H102Q94 212 58 212T14 176Z" fill="${PINK}" stroke="${INK}" stroke-width="6"/><path d="M198 176H288Q280 212 243 212T198 176Z" fill="${TEAL}" stroke="${INK}" stroke-width="6"/><circle cx="58" cy="152" r="23" fill="#FFB400" stroke="${INK}" stroke-width="6"/><text x="58" y="162" font-size="27" font-weight="800" text-anchor="middle" fill="${INK}">$</text><path d="M243 172C208 146 224 122 243 138 262 122 278 146 243 172Z" fill="${PINK}" stroke="${INK}" stroke-width="5"/></g><circle cx="150" cy="46" r="15" fill="#fff" stroke="${INK}" stroke-width="7"/>`),
-  vote: svg(`<g class="wave">${ticket(150, 84, -10, 1.05)}</g><path d="M44 142H256V276H44Z" fill="${TEAL}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M32 124H268V158H32Z" fill="${PINK}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M92 141H208" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M112 216 140 242 192 188" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>`),
-  trophy: svg(`<path d="M88 66H40Q38 134 104 144M212 66H260Q262 134 196 144" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M82 42H218Q220 168 150 178 80 168 82 42Z" fill="#fff" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M150 178V224" stroke="${INK}" stroke-width="20"/><path d="M94 226H206V264H94Z" fill="${PINK}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M150 66l14 28 31 4-23 21 6 31-28-15-28 15 6-31-23-21 31-4Z" fill="${PINK}"/>${note(30, 220, TEAL)}${note(250, 214, INK)}`)
+  // 唱歌的偶像：大頭、包包頭、蝴蝶結
+  singer: svg(`<path d="M112 0 22 272H278L188 0Z" fill="${PALE}" opacity=".7"/><ellipse cx="150" cy="276" rx="128" ry="18" fill="${INK}"/><ellipse cx="150" cy="268" rx="128" ry="18" fill="${TEAL}"/>
+    <g class="bob"><path d="M128 230V258M172 230V258" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><ellipse cx="124" cy="262" rx="14" ry="8" fill="${PINK}" stroke="${INK}" stroke-width="4"/><ellipse cx="176" cy="262" rx="14" ry="8" fill="${PINK}" stroke="${INK}" stroke-width="4"/>
+    <path d="M118 168Q150 156 182 168L204 236Q150 250 96 236Z" fill="${PINK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M98 228Q150 244 202 228" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M150 186l5 10 11 1-8 7 2 11-10-5-10 5 2-11-8-7 11-1Z" fill="${GOLD}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+    <g class="wave"><path d="M122 178 84 128" stroke="${INK}" stroke-width="19" stroke-linecap="round"/><path d="M122 178 84 128" stroke="${SKIN}" stroke-width="12" stroke-linecap="round"/><circle cx="82" cy="124" r="11" fill="${SKIN}" stroke="${INK}" stroke-width="4"/></g>
+    <path d="M178 180 206 164" stroke="${INK}" stroke-width="19" stroke-linecap="round"/><path d="M178 180 206 164" stroke="${SKIN}" stroke-width="12" stroke-linecap="round"/><path d="M196 150 212 172" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><circle cx="192" cy="144" r="12" fill="#C9CCE0" stroke="${INK}" stroke-width="4"/><circle cx="210" cy="166" r="10" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>
+    <circle cx="94" cy="54" r="24" fill="${INK}"/><circle cx="206" cy="54" r="24" fill="${INK}"/><ellipse cx="150" cy="104" rx="76" ry="70" fill="${INK}"/><circle cx="150" cy="112" r="62" fill="${SKIN}" stroke="${INK}" stroke-width="5"/>
+    <path d="M86 108Q86 42 150 40Q214 42 214 108Q196 74 172 80Q160 62 146 78Q124 66 104 84Q92 92 86 108Z" fill="${INK}"/>
+    ${heart(196, 36, 1.1)}${kawaii(150, 118, 1.15, 'open')}</g>
+    ${note(30, 96, PINK)}${note(246, 232, TEAL)}${spark(46, 196, 13, GOLD)}${spark(258, 80, 16, '#fff')}${spark(232, 22, 9, GOLD)}`),
+  // 兩張開心的門票
+  tickets: svg(`<g class="bob">${ticket(150, 96, -13, 1.45, PALE, 'cat')}</g><g class="bob2">${ticket(152, 196, 8, 1.6, '#fff', 'open')}</g>${spark(36, 40, 14, GOLD)}${spark(270, 254, 12)}${spark(262, 40, 9, GOLD)}${heart(40, 262, 1)}`),
+  // 會好奇的抽籤箱
+  box: svg(`<g class="bob">${ticket(100, 74, -26, .72, PALE)}${ticket(204, 66, 22, .72)}</g><g class="bob2">${ticket(152, 92, -4, .82, '#fff', 'open')}</g>
+    <path d="M52 140H248V256Q248 274 230 274H70Q52 274 52 256Z" fill="${PINK}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M38 118Q38 110 46 110H254Q262 110 262 118V146Q262 154 254 154H46Q38 154 38 146Z" fill="${TEAL}" stroke="${INK}" stroke-width="7"/><path d="M104 132H196" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
+    ${kawaii(150, 202, 1.5, 'smile')}<text x="272" y="96" font-size="44" font-weight="700" fill="${INK}" class="twinkle">?</text>${spark(24, 200, 12, GOLD)}`),
+  // 黃牛浣熊：眼罩、墨鏡推在頭上、一手的票
+  scalper: svg(`<path class="tail" d="M214 238Q284 238 278 176Q276 150 254 160Q262 206 214 210Z" fill="${FUR}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M262 166 276 172M270 190 278 194M258 214 266 224" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="150" cy="232" rx="72" ry="56" fill="${FUR}" stroke="${INK}" stroke-width="6"/><ellipse cx="150" cy="242" rx="42" ry="36" fill="#EEF0F8"/>
+    <circle cx="94" cy="64" r="24" fill="${FUR}" stroke="${INK}" stroke-width="5"/><circle cx="206" cy="64" r="24" fill="${FUR}" stroke="${INK}" stroke-width="5"/><circle cx="94" cy="64" r="11" fill="#5A5E78"/><circle cx="206" cy="64" r="11" fill="#5A5E78"/>
+    <ellipse cx="150" cy="124" rx="78" ry="68" fill="${FUR}" stroke="${INK}" stroke-width="6"/><path d="M72 122Q96 100 132 118Q150 128 168 118Q204 100 228 122Q218 146 186 142Q166 140 150 132Q134 140 114 142Q82 146 72 122Z" fill="#3B3650"/><ellipse cx="150" cy="156" rx="32" ry="22" fill="#EEF0F8"/>
+    <g class="blink"><circle cx="118" cy="124" r="11" fill="#fff"/><circle cx="182" cy="124" r="11" fill="#fff"/><circle cx="120" cy="126" r="7" fill="${INK}"/><circle cx="184" cy="126" r="7" fill="${INK}"/><circle cx="122" cy="122" r="2.6" fill="#fff"/><circle cx="186" cy="122" r="2.6" fill="#fff"/></g>
+    <ellipse cx="150" cy="146" rx="9" ry="6" fill="${INK}"/><path d="M136 160q7 8 14 0q7 8 14-2" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><ellipse cx="104" cy="152" rx="9" ry="5" fill="${BLUSH}"/><ellipse cx="196" cy="152" rx="9" ry="5" fill="${BLUSH}"/>
+    <path d="M100 80H138V92Q138 102 128 102H110Q100 102 100 92ZM162 80H200V92Q200 102 190 102H172Q162 102 162 92Z" fill="${INK}"/><path d="M138 86H162" stroke="${INK}" stroke-width="5"/><path d="M108 86 116 86M170 86 178 86" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <g class="wave">${ticket(64, 196, -30, .48)}${ticket(58, 222, -8, .48, PALE)}${ticket(66, 246, 14, .48)}</g><circle cx="88" cy="226" r="15" fill="${FUR}" stroke="${INK}" stroke-width="5"/><circle cx="212" cy="226" r="15" fill="${FUR}" stroke="${INK}" stroke-width="5"/>
+    <text x="214" y="34" font-size="30" font-weight="700" fill="${PINK}" stroke="${INK}" stroke-width="1.5" class="twinkle">$$</text>`),
+  // 會敲的拍賣槌
+  gavel: svg(`<ellipse cx="96" cy="262" rx="84" ry="18" fill="${INK}"/><path d="M28 228Q28 216 40 216H152Q164 216 164 228V250H28Z" fill="${PINK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+    <g class="knock"><path d="M158 118 258 240" stroke="${INK}" stroke-width="26" stroke-linecap="round"/><path d="M158 118 258 240" stroke="#E7A35A" stroke-width="13" stroke-linecap="round"/><rect x="56" y="58" width="150" height="86" rx="26" fill="#E7A35A" stroke="${INK}" stroke-width="7"/><rect x="40" y="50" width="34" height="102" rx="14" fill="${TEAL}" stroke="${INK}" stroke-width="7"/><rect x="188" y="50" width="34" height="102" rx="14" fill="${TEAL}" stroke="${INK}" stroke-width="7"/>${kawaii(131, 96, 1.05, 'cat')}</g>
+    <text x="18" y="196" font-size="34" font-weight="700" fill="${PINK}" stroke="${INK}" stroke-width="1.5" class="twinkle">咚！</text>${spark(186, 196, 12, GOLD)}${spark(270, 40, 10, GOLD)}`),
+  // 天平：錢和愛心都在笑
+  scale: svg(`<path d="M150 56V250M100 258H200" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><g class="tilt"><path d="M46 88H254" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M58 90 26 178M58 90 90 178M242 90 210 178M242 90 274 178" stroke="${INK}" stroke-width="4"/><path d="M14 178H102Q94 214 58 214T14 178Z" fill="${TEAL}" stroke="${INK}" stroke-width="6"/><path d="M198 178H286Q278 214 242 214T198 178Z" fill="${PINK}" stroke="${INK}" stroke-width="6"/>
+    <circle cx="58" cy="148" r="30" fill="${GOLD}" stroke="${INK}" stroke-width="6"/>${kawaii(58, 146, .62, 'smile')}<path d="M242 182C196 150 216 116 242 136C268 116 288 150 242 182Z" fill="${PINK}" stroke="${INK}" stroke-width="5"/>${kawaii(242, 144, .55, 'cat')}</g>
+    <circle cx="150" cy="52" r="16" fill="#fff" stroke="${INK}" stroke-width="7"/>${spark(150, 14, 10, GOLD)}`),
+  // 投票箱：門票投進去
+  vote: svg(`<g class="bob">${ticket(150, 74, -8, 1, '#fff', 'open')}</g><path d="M50 150H250V256Q250 274 232 274H68Q50 274 50 256Z" fill="${TEAL}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M36 126Q36 118 44 118H256Q264 118 264 126V152Q264 160 256 160H44Q36 160 36 152Z" fill="${PINK}" stroke="${INK}" stroke-width="7"/><path d="M94 139H206" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
+    ${kawaii(150, 208, 1.4, 'smile')}${heart(40, 92, 1.1)}${spark(266, 84, 13, GOLD)}`),
+  // 會笑的獎盃
+  trophy: svg(`<path d="M90 70H44Q40 136 104 146M210 70H256Q260 136 196 146" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><path d="M80 44H220Q222 172 150 180Q78 172 80 44Z" fill="${GOLD}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M104 60Q104 120 124 150" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/>${kawaii(152, 106, 1.2, 'open')}<path d="M150 180V222" stroke="${INK}" stroke-width="20"/><rect x="94" y="222" width="112" height="42" rx="10" fill="${PINK}" stroke="${INK}" stroke-width="7"/>${spark(40, 210, 14, '#fff')}${spark(262, 206, 12, GOLD)}${spark(150, 18, 12, '#fff')}`)
 };
 // 需求圖：每個價格有多少人想買，虛線是票數
 const demand = (hist, K, n) => {
@@ -2332,11 +2372,11 @@ const trend = (trades, face) => {
   const v = trades.map(t => t.price), top = Math.max(...v, face) * 1.1, y = p => 262 - p / top * 220, x = i => 62 + (v.length < 2 ? 110 : i / (v.length - 1) * 220);
   return `<svg viewBox="0 0 300 300" role="img" aria-label="成交價走勢"><text x="0" y="20" font-size="20" font-weight="700" fill="${INK}">成交價走勢</text><path d="M58 34V262H292" fill="none" stroke="${INK}" stroke-width="4"/><path d="M58 ${y(face)}H292" stroke="${INK}" stroke-width="3" stroke-dasharray="8 6"/><text x="0" y="${y(face) + 6}" font-size="17" font-weight="700" fill="${INK}">原價</text><path d="M${v.map((p, i) => x(i) + ' ' + y(p)).join('L')}" fill="none" stroke="${PINK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(v.length - 1)}" cy="${y(v[v.length - 1])}" r="9" fill="${PINK}" stroke="${INK}" stroke-width="4"/><text x="175" y="290" font-size="18" text-anchor="middle" fill="${INK}">共 ${v.length} 筆，由左到右</text></svg>`;
 };
-const CROWN = `<svg class="crown" viewBox="0 0 120 84" aria-hidden="true"><path d="M12 74 6 22 36 46 60 8 84 46 114 22 108 74Z" fill="#FFB400" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><circle cx="60" cy="56" r="8" fill="${PINK}"/><circle cx="32" cy="60" r="6" fill="${TEAL}"/><circle cx="88" cy="60" r="6" fill="${TEAL}"/></svg>`;
+const CROWN = `<svg class="crown" viewBox="0 0 120 84" aria-hidden="true"><path d="M12 74 6 22 36 46 60 8 84 46 114 22 108 74Z" fill="#FFB400" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><circle cx="60" cy="54" r="9" fill="${PINK}" stroke="${INK}" stroke-width="3"/><circle cx="63" cy="51" r="2.5" fill="#fff"/><circle cx="32" cy="60" r="6" fill="${TEAL}"/><circle cx="88" cy="60" r="6" fill="${TEAL}"/></svg>`;
 // 觀眾席：一排人頭、舉起的手和螢光棒
 const crowd = () => {
   let s = ''; const c = [PINK, TEAL, '#fff'];
-  for (let i = 0; i < 41; i++) { const x = i * 40 + 8, h = [34, 22, 29, 17, 26][i % 5]; s += `<circle cx="${x}" cy="${88 - h}" r="17"/><rect x="${x - 25}" y="${100 - h}" width="50" height="60" rx="22"/>`; if (i % 4 === 1) s += `<path d="M${x + 20} 92 ${x + 25} 40" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M${x + 25} 38 ${x + 31} 8" stroke="${c[i % 3]}" stroke-width="8" stroke-linecap="round"/>`; }
+  for (let i = 0; i < 41; i++) { const x = i * 40 + 8, h = [34, 22, 29, 17, 26][i % 5], y = 88 - h; s += `<circle cx="${x}" cy="${y}" r="17"/><rect x="${x - 25}" y="${100 - h}" width="50" height="60" rx="22"/>` + (i % 3 === 0 ? `<path d="M${x - 15} ${y - 6}l2-17 10 9zM${x + 15} ${y - 6}l-2-17-10 9z"/>` : i % 5 === 2 ? `<ellipse cx="${x - 7}" cy="${y - 22}" rx="5" ry="14"/><ellipse cx="${x + 7}" cy="${y - 22}" rx="5" ry="14"/>` : ''); if (i % 4 === 1) s += `<path d="M${x + 20} 92 ${x + 25} 40" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M${x + 25} 38 ${x + 31} 8" stroke="${c[i % 3]}" stroke-width="8" stroke-linecap="round"/><path d="M${x + 31} 4c-6-6-12 0-6 5l6 5 6-5c6-5 0-11-6-5z" fill="${c[i % 3]}"/>`; }
   return `<svg viewBox="0 0 1600 110" preserveAspectRatio="none" fill="${INK}" aria-hidden="true">${s}</svg>`;
 };
 
@@ -2623,11 +2663,11 @@ window.fetch = async (u, o) => {
   return res(r, r.error ? 400 : 200);
 };
 })();
-</script>
+</script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Huninn&display=swap">
 <style>
 *{box-sizing:border-box}
 html{font-size:min(1.25vw,2.22vh)}
-body{margin:0;height:100vh;overflow:hidden;background:#FFC93C;color:#1B1436;font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.5;display:grid;grid-template-rows:1fr auto}
+body{margin:0;height:100vh;overflow:hidden;background:#FFC93C;color:#1B1436;font-family:"Fredoka","Huninn","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.5;display:grid;grid-template-rows:1fr auto}
 #beams{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
 #beams path{fill:#FFDB78;transform-origin:50% 0;animation:sway 9s ease-in-out infinite alternate}
 #beams path:nth-child(2){animation-duration:12s;animation-direction:alternate-reverse}
@@ -2694,13 +2734,14 @@ small{font-size:1.8rem;font-weight:400;margin-left:2rem}
 .url{font-size:1.2rem;word-break:break-all}
 #t{font-size:3.2rem;line-height:1;font-weight:800;color:#FFC93C;font-variant-numeric:tabular-nums}
 .wave{transform-box:fill-box;transform-origin:50% 90%;animation:wave 1.4s ease-in-out infinite alternate}
-.knock{transform-origin:268px 232px;animation:knock 1.2s ease-in infinite alternate}
-.tilt{transform-origin:150px 84px;animation:tilt 2.6s ease-in-out infinite alternate}
+.knock{transform-origin:258px 240px;animation:knock 1.2s ease-in infinite alternate}
+.tilt{transform-origin:150px 88px;animation:tilt 2.6s ease-in-out infinite alternate}
 @keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @keyframes wave{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
 @keyframes knock{from{transform:rotate(9deg)}to{transform:rotate(-5deg)}}
 @keyframes tilt{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 @keyframes pop{from{transform:translateY(3rem)}}
+.blink{transform-box:fill-box;transform-origin:50% 50%;animation:kblink 4.2s infinite}.bob{animation:kbob 1.6s ease-in-out infinite alternate}.bob2{animation:kbob 1.9s ease-in-out .5s infinite alternate}.float{animation:kfloat 2.4s ease-in-out infinite alternate}.twinkle{transform-box:fill-box;transform-origin:50% 50%;animation:ktw 1.5s ease-in-out infinite alternate}.tail{transform-box:fill-box;transform-origin:0% 100%;animation:wave 1.8s ease-in-out infinite alternate}@keyframes kblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}@keyframes kbob{to{transform:translateY(-8px)}}@keyframes kfloat{to{transform:translate(4px,-12px) rotate(8deg)}}@keyframes ktw{from{transform:scale(.7) rotate(-15deg);opacity:.6}to{transform:scale(1.15) rotate(10deg);opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head>
 <body><svg id="beams" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path d="M380-60 60 900H560Z"/><path d="M1180-60 960 900H1560Z"/></svg>
