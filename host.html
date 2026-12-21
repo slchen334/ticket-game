@@ -2644,9 +2644,12 @@ function client(i, onEcho) { // 送一則訊息給自己，收得到才算真的
   }, () => { if (net === c) online = false; });
   return c;
 }
-const race = () => new Promise(done => { // 全部同時連，最先接通的勝出
-  const all = BROKERS.map((_, i) => client(i, c => { if (net) return; net = c; broker = i; all.forEach(x => x !== c && x.stop()); done(true); }));
-  setTimeout(() => { if (!net) { all.forEach(x => x.stop()); done(false); } }, 20000);
+const race = () => new Promise(done => { // 全部同時連，最先接通的勝出；最後一個（mosquitto 較不穩）只當備用
+  const t0 = Date.now(), last = BROKERS.length - 1; let spare = null;
+  const win = (c, i) => { if (net) return; net = c; broker = i; all.forEach(x => x !== c && x.stop()); connected(); done(true); };
+  const all = BROKERS.map((_, i) => client(i, c => { if (net) return; if (i === last && last > 0 && Date.now() - t0 < 10000) spare = c; else win(c, i); }));
+  const wait = setInterval(() => { if (net) return clearInterval(wait); if (spare && Date.now() - t0 >= 10000) { clearInterval(wait); win(spare, last); } }, 500);
+  setTimeout(() => { clearInterval(wait); if (!net) { all.forEach(x => x.stop()); done(false); } }, 20000);
 });
 (async () => {
   if (!STUDENT_URL) return; // 學生頁面還沒發布，不連線
