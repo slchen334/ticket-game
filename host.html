@@ -2299,85 +2299,158 @@ var qrcode = function() {
 }));
 
 </script><script>
-// 插圖：全部是向量圖，不需要外部圖片
-const INK = '#1B1436', PINK = '#E0245E', TEAL = '#0E9C97', SKIN = '#FFD2B0', PALE = '#FFF6DC';
+// 插圖：軟萌麻糬臉手繪風向量插畫，不需外部圖片
+const INK = '#4A3126', PINK = '#F07178', TEAL = '#5A89B8', SKIN = '#FFE2CA', PALE = '#FFF9EE';
+const BLUSH = '#F8A3A4', GOLD = '#F7C143', FUR = '#A2968C', WOOD = '#D8965E';
 const svg = s => `<svg viewBox="0 0 300 300" aria-hidden="true">${s}</svg>`;
-const FACES = { 企鵝: '🐧', 水獺: '🦦', 柴犬: '🐕', 貓熊: '🐼', 海豚: '🐬', 狐狸: '🦊', 無尾熊: '🐨', 刺蝟: '🦔', 浣熊: '🦝', 兔子: '🐰', 白鯨: '🐳', 松鼠: '🐿️' };
-const face = name => FACES[name.split(' ')[0]] || '🙂';
-const BLUSH = '#FF8FB1', GOLD = '#FFB400', FUR = '#A9ADC4';
-// 可愛臉：亮晶晶的大眼睛、腮紅、小嘴巴（會眨眼）
+// 軟萌低五官豆豆眼＋超大圓腮紅
 const kawaii = (x, y, s = 1, mouth = 'smile') => {
-  const eye = ex => `<ellipse cx="${ex}" cy="${y}" rx="${6.5 * s}" ry="${8.5 * s}" fill="${INK}"/><circle cx="${ex + 2.4 * s}" cy="${y - 3.4 * s}" r="${2.8 * s}" fill="#fff"/><circle cx="${ex - 2 * s}" cy="${y + 3 * s}" r="${1.3 * s}" fill="#fff"/>`;
+  const eye = ex => `<path d="M${ex - 4.5 * s} ${y - 11 * s}Q${ex} ${y - 14 * s} ${ex + 4.5 * s} ${y - 11 * s}" fill="none" stroke="${INK}" stroke-width="${2.2 * s}" stroke-linecap="round"/><ellipse cx="${ex}" cy="${y}" rx="${4.8 * s}" ry="${6.2 * s}" fill="#3B231A"/><circle cx="${ex + 1.4 * s}" cy="${y - 2 * s}" r="${1.4 * s}" fill="#fff" opacity=".85"/>`;
   const m = {
-    smile: `<path d="M${x - 7 * s} ${y + 9 * s}Q${x} ${y + 17 * s} ${x + 7 * s} ${y + 9 * s}" fill="none" stroke="${INK}" stroke-width="${3.6 * s}" stroke-linecap="round"/>`,
-    open: `<path d="M${x - 8 * s} ${y + 8 * s}Q${x} ${y + 26 * s} ${x + 8 * s} ${y + 8 * s}Z" fill="#B3123F" stroke="${INK}" stroke-width="${3 * s}" stroke-linejoin="round"/><ellipse cx="${x}" cy="${y + 15 * s}" rx="${4 * s}" ry="${2.6 * s}" fill="#FF7A9C"/>`,
-    cat: `<path d="M${x - 9 * s} ${y + 9 * s}q${4.5 * s} ${6 * s} ${9 * s} 0q${4.5 * s} ${6 * s} ${9 * s} 0" fill="none" stroke="${INK}" stroke-width="${3.4 * s}" stroke-linecap="round" stroke-linejoin="round"/>`
+    smile: `<path d="M${x - 5.5 * s} ${y + 5.5 * s}Q${x} ${y + 11.5 * s} ${x + 5.5 * s} ${y + 5.5 * s}" fill="none" stroke="${INK}" stroke-width="${2.6 * s}" stroke-linecap="round"/>`,
+    open: `<ellipse cx="${x}" cy="${y + 8 * s}" rx="${5.2 * s}" ry="${6.2 * s}" fill="#D95E65" stroke="${INK}" stroke-width="${2.4 * s}"/><ellipse cx="${x}" cy="${y + 10.5 * s}" rx="${3.4 * s}" ry="${2.2 * s}" fill="#FF9FA3"/>`,
+    cat: `<path d="M${x - 7 * s} ${y + 5.5 * s}q${3.5 * s} ${4.5 * s} ${7 * s} 0q${3.5 * s} ${4.5 * s} ${7 * s} 0" fill="none" stroke="${INK}" stroke-width="${2.5 * s}" stroke-linecap="round" stroke-linejoin="round"/>`
   }[mouth];
-  return `<ellipse cx="${x - 27 * s}" cy="${y + 11 * s}" rx="${8 * s}" ry="${5 * s}" fill="${BLUSH}" opacity=".85"/><ellipse cx="${x + 27 * s}" cy="${y + 11 * s}" rx="${8 * s}" ry="${5 * s}" fill="${BLUSH}" opacity=".85"/><g class="blink">${eye(x - 16 * s)}${eye(x + 16 * s)}</g>${m}`;
+  return `<ellipse cx="${x - 24 * s}" cy="${y + 8 * s}" rx="${10.5 * s}" ry="${7 * s}" fill="${BLUSH}" opacity=".8"/><ellipse cx="${x + 24 * s}" cy="${y + 8 * s}" rx="${10.5 * s}" ry="${7 * s}" fill="${BLUSH}" opacity=".8"/><g class="blink">${eye(x - 15 * s)}${eye(x + 15 * s)}</g>${m}`;
 };
-// 閃亮星星、愛心、音符
-const spark = (x, y, r, c = '#fff') => `<path class="twinkle" d="M${x} ${y - r}Q${x + r * .18} ${y - r * .18} ${x + r} ${y}Q${x + r * .18} ${y + r * .18} ${x} ${y + r}Q${x - r * .18} ${y + r * .18} ${x - r} ${y}Q${x - r * .18} ${y - r * .18} ${x} ${y - r}Z" fill="${c}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
-const heart = (x, y, s, c = PINK) => `<path d="M${x} ${y + 9 * s}C${x - 16 * s} ${y - 2 * s} ${x - 10 * s} ${y - 16 * s} ${x} ${y - 7 * s}C${x + 10 * s} ${y - 16 * s} ${x + 16 * s} ${y - 2 * s} ${x} ${y + 9 * s}Z" fill="${c}" stroke="${INK}" stroke-width="${3 * s}" stroke-linejoin="round"/>`;
-const note = (x, y, c) => `<g class="float"><path d="M${x} ${y}v-30l24-6v28" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><ellipse cx="${x - 6}" cy="${y}" rx="9" ry="7" fill="${c}" stroke="${INK}" stroke-width="3"/><ellipse cx="${x + 18}" cy="${y - 8}" rx="9" ry="7" fill="${c}" stroke="${INK}" stroke-width="3"/></g>`;
-// 有臉的門票
-const ticket = (x, y, r, s = 1, c = '#fff', mouth = 'smile') => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-66-38H66Q74-38 74-30V-12A12 12 0 0 0 74 12V30Q74 38 66 38H-66Q-74 38-74 30V12A12 12 0 0 0-74-12V-30Q-74-38-66-38Z" fill="${c}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M38-30V30" stroke="${INK}" stroke-width="4" stroke-dasharray="6 7" stroke-linecap="round"/>${kawaii(-12, -6, .9, mouth)}<path d="M56-6l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1Z" fill="${PINK}"/></g>`;
+// 12 款軟萌麻糬臉小動物頭像（低五官＋大圓腮紅＋暖棕描邊）
+const av = (bg, body) => `<svg class="av" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="${bg}" stroke="${INK}" stroke-width="2.5"/>${body}<ellipse cx="22.5" cy="37.5" rx="2.9" ry="3.7" fill="#3B231A"/><ellipse cx="41.5" cy="37.5" rx="2.9" ry="3.7" fill="#3B231A"/><circle cx="23.4" cy="36.2" r=".95" fill="#fff" opacity=".85"/><circle cx="42.4" cy="36.2" r=".95" fill="#fff" opacity=".85"/><ellipse cx="15.5" cy="42.5" rx="5.5" ry="3.6" fill="${BLUSH}" opacity=".85"/><ellipse cx="48.5" cy="42.5" rx="5.5" ry="3.6" fill="${BLUSH}" opacity=".85"/></svg>`;
+const FACES = {
+  企鵝: av('#DCEFF7', `<path d="M12 37C12 22 20 15 32 15C44 15 52 22 52 37C54 48 45 54 32 54C19 54 10 48 12 37Z" fill="#63849E" stroke="${INK}" stroke-width="2.4"/><path d="M16 40C16 29 23 26 32 26C41 26 48 29 48 40C48 50 40 53 32 53C24 53 16 50 16 40Z" fill="#FFFDF8"/><path d="M29 15Q32 9 36 15" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round"/><ellipse cx="32" cy="42" rx="4.8" ry="2.8" fill="#F5A64D" stroke="${INK}" stroke-width="1.8"/>`),
+  水獺: av('#F9EBD9', `<circle cx="13.5" cy="27" r="5.5" fill="#BA8258" stroke="${INK}" stroke-width="2.2"/><circle cx="50.5" cy="27" r="5.5" fill="#BA8258" stroke="${INK}" stroke-width="2.2"/><path d="M12 38C12 24 20 18 32 18C44 18 52 24 52 38C53 49 45 54 32 54C19 54 11 49 12 38Z" fill="#BA8258" stroke="${INK}" stroke-width="2.4"/><ellipse cx="32" cy="43" rx="14" ry="10" fill="#F7E3CA"/><ellipse cx="32" cy="40" rx="3.4" ry="2.2" fill="#5D3A26"/><path d="M29 44.5q3 3 6 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`),
+  柴犬: av('#FCE7CF', `<path d="M12 30 16 12 27 22Z" fill="#E69E52" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/><path d="M52 30 48 12 37 22Z" fill="#E69E52" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/><path d="M12 38C12 24 20 18 32 18C44 18 52 24 52 38C53 49 45 54 32 54C19 54 11 49 12 38Z" fill="#E69E52" stroke="${INK}" stroke-width="2.4"/><path d="M14 41Q23 36 32 41Q41 36 50 41Q47 54 32 54Q17 54 14 41Z" fill="#FFF9F0"/><ellipse cx="23" cy="30" rx="2.6" ry="1.6" fill="#FFF9F0"/><ellipse cx="41" cy="30" rx="2.6" ry="1.6" fill="#FFF9F0"/><ellipse cx="32" cy="40.5" rx="3.2" ry="2.2" fill="${INK}"/><path d="M29 45q3 3 6 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`),
+  貓熊: av('#E3F1DF', `<circle cx="15" cy="20" r="6.8" fill="#463B35" stroke="${INK}" stroke-width="2.2"/><circle cx="49" cy="20" r="6.8" fill="#463B35" stroke="${INK}" stroke-width="2.2"/><path d="M12 37C12 23 20 17 32 17C44 17 52 23 52 37C53 48 45 54 32 54C19 54 11 48 12 37Z" fill="#FFFDF8" stroke="${INK}" stroke-width="2.4"/><ellipse cx="22.5" cy="37.5" rx="5.5" ry="6.2" transform="rotate(-12 22.5 37.5)" fill="#463B35"/><ellipse cx="41.5" cy="37.5" rx="5.5" ry="6.2" transform="rotate(12 41.5 37.5)" fill="#463B35"/><ellipse cx="32" cy="41.5" rx="3" ry="2" fill="#463B35"/><path d="M29 45.5q3 2.8 6 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M32 17Q38 9 43 13Q37 19 32 17Z" fill="#77B87D" stroke="${INK}" stroke-width="1.6"/>`),
+  海豚: av('#D6ECFA', `<path d="M12 38C12 24 20 18 32 18C44 18 52 24 52 38C53 49 45 54 32 54C19 54 11 49 12 38Z" fill="#7ABBE0" stroke="${INK}" stroke-width="2.4"/><path d="M15 43Q32 37 49 43Q46 54 32 54Q18 54 15 43Z" fill="#F6FBFE"/><path d="M29 18Q32 10 38 15Q34 19 32 19Z" fill="#7ABBE0" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M28 45q4 3 8 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`),
+  狐狸: av('#FDE2CE', `<path d="M12 31 14 11 27 21Z" fill="#EC804E" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/><path d="M52 31 50 11 37 21Z" fill="#EC804E" stroke="${INK}" stroke-width="2.3" stroke-linejoin="round"/><path d="M12 38C12 25 20 19 32 19C44 19 52 25 52 38C53 49 45 54 32 54C19 54 11 49 12 38Z" fill="#EC804E" stroke="${INK}" stroke-width="2.4"/><path d="M13 40Q24 36 32 43Q40 36 51 40Q46 54 32 54Q18 54 13 40Z" fill="#FFF8EF"/><ellipse cx="32" cy="41.5" rx="3" ry="2.1" fill="${INK}"/><path d="M29 46q3 2.5 6 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`),
+  無尾熊: av('#E5ECF2', `<circle cx="12.5" cy="29" r="9" fill="#A5B0BB" stroke="${INK}" stroke-width="2.3"/><circle cx="51.5" cy="29" r="9" fill="#A5B0BB" stroke="${INK}" stroke-width="2.3"/><circle cx="12.5" cy="30" r="4.5" fill="#F5E4DE"/><circle cx="51.5" cy="30" r="4.5" fill="#F5E4DE"/><path d="M13 38C13 24 21 18 32 18C43 18 51 24 51 38C52 49 44 54 32 54C20 54 12 49 13 38Z" fill="#A5B0BB" stroke="${INK}" stroke-width="2.4"/><ellipse cx="32" cy="40" rx="4" ry="5.5" fill="#464148"/><path d="M29 47q3 2.5 6 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`),
+  刺蝟: av('#F6EBD8', `<path d="M11 35 14 22 21 21 26 13 32 17 38 13 43 21 50 22 53 35Z" fill="#8C6B53" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><path d="M13 39C13 26 21 20 32 20C43 20 51 26 51 39C52 49 44 54 32 54C20 54 12 49 13 39Z" fill="#F7E3CA" stroke="${INK}" stroke-width="2.4"/><ellipse cx="32" cy="41.5" rx="3" ry="2.1" fill="#593D2D"/><path d="M29 46q3 2.5 6 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`),
+  浣熊: av('#EAE6DF', `<circle cx="15" cy="22" r="6" fill="#A29990" stroke="${INK}" stroke-width="2.2"/><circle cx="49" cy="22" r="6" fill="#A29990" stroke="${INK}" stroke-width="2.2"/><path d="M12 38C12 24 20 18 32 18C44 18 52 24 52 38C53 49 45 54 32 54C19 54 11 49 12 38Z" fill="#A29990" stroke="${INK}" stroke-width="2.4"/><path d="M14 37Q21 31 32 36Q43 31 50 37Q47 43 39 42Q35 42 32 39Q29 42 25 42Q17 43 14 37Z" fill="#52463E"/><ellipse cx="32" cy="45.5" rx="8.5" ry="6" fill="#FAF6F0"/><ellipse cx="32" cy="42.5" rx="2.8" ry="1.9" fill="${INK}"/><path d="M29 47q3 2.5 6 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`),
+  兔子: av('#FCE4EC', `<ellipse cx="22" cy="18" rx="5.2" ry="12" transform="rotate(-10 22 18)" fill="#FFFDF8" stroke="${INK}" stroke-width="2.3"/><ellipse cx="42" cy="18" rx="5.2" ry="12" transform="rotate(10 42 18)" fill="#FFFDF8" stroke="${INK}" stroke-width="2.3"/><ellipse cx="22" cy="18" rx="2.4" ry="7.5" transform="rotate(-10 22 18)" fill="#F9B5C2"/><ellipse cx="42" cy="18" rx="2.4" ry="7.5" transform="rotate(10 42 18)" fill="#F9B5C2"/><path d="M13 39C13 26 21 20 32 20C43 20 51 26 51 39C52 49 44 54 32 54C20 54 12 49 13 39Z" fill="#FFFDF8" stroke="${INK}" stroke-width="2.4"/><ellipse cx="32" cy="41.5" rx="2.6" ry="1.8" fill="#E87A8D"/><path d="M28.5 45q1.7 2.5 3.5 0q1.8 2.5 3.5 0" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`),
+  白鯨: av('#DAF0F7', `<path d="M12 38C12 24 20 18 32 18C44 18 52 24 52 38C53 49 45 54 32 54C19 54 11 49 12 38Z" fill="#F8FCFE" stroke="${INK}" stroke-width="2.4"/><path d="M26 26Q32 22 38 26" fill="none" stroke="#B8DCEB" stroke-width="2.3" stroke-linecap="round"/><path d="M28 45q4 3 8 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M32 14c-2-5-6-5-4 0M32 14c2-5 6-5 4 0" fill="none" stroke="#62B2D8" stroke-width="2" stroke-linecap="round"/>`),
+  松鼠: av('#F7EAD7', `<circle cx="16" cy="22" r="5.8" fill="#C98852" stroke="${INK}" stroke-width="2.2"/><circle cx="48" cy="22" r="5.8" fill="#C98852" stroke="${INK}" stroke-width="2.2"/><path d="M12 39C12 25 20 19 32 19C44 19 52 25 52 39C53 49 45 54 32 54C19 54 11 49 12 39Z" fill="#C98852" stroke="${INK}" stroke-width="2.4"/><ellipse cx="21" cy="43" rx="6.5" ry="5.5" fill="#F8E5CE"/><ellipse cx="43" cy="43" rx="6.5" ry="5.5" fill="#F8E5CE"/><ellipse cx="32" cy="41.5" rx="2.9" ry="1.9" fill="#593A28"/><path d="M29 46q3 2.8 6 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`)
+};
+const face = name => FACES[name.split(' ')[0]] || av('#FFF4D6', `<path d="M12 38C12 24 20 18 32 18C44 18 52 24 52 38C53 49 45 54 32 54C19 54 11 49 12 38Z" fill="${SKIN}" stroke="${INK}" stroke-width="2.4"/><path d="M28 45q4 3 8 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`);
+// 溫柔光點、手繪愛心、飄浮音符
+const spark = (x, y, r, c = '#FFFDF5') => `<path class="twinkle" d="M${x} ${y - r}Q${x + r * .16} ${y - r * .16} ${x + r} ${y}Q${x + r * .16} ${y + r * .16} ${x} ${y + r}Q${x - r * .16} ${y + r * .16} ${x - r} ${y}Q${x - r * .16} ${y - r * .16} ${x} ${y - r}Z" fill="${c}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>`;
+const heart = (x, y, s, c = PINK) => `<path d="M${x} ${y + 9 * s}C${x - 16 * s} ${y - 2 * s} ${x - 10 * s} ${y - 16 * s} ${x} ${y - 7 * s}C${x + 10 * s} ${y - 16 * s} ${x + 16 * s} ${y - 2 * s} ${x} ${y + 9 * s}Z" fill="${c}" stroke="${INK}" stroke-width="${2.4 * s}" stroke-linejoin="round"/>`;
+const note = (x, y, c) => `<g class="float"><path d="M${x} ${y}v-26l20-5v24" fill="none" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="${x - 4}" cy="${y}" rx="7.5" ry="5.5" fill="${c}" stroke="${INK}" stroke-width="2.2"/><ellipse cx="${x + 16}" cy="${y - 6}" rx="7.5" ry="5.5" fill="${c}" stroke="${INK}" stroke-width="2.2"/></g>`;
+// 復古劇場風門票
+const ticket = (x, y, r, s = 1, c = '#FFFDF6', mouth = 'smile') => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-66-38H66Q74-38 74-30V-12A12 12 0 0 0 74 12V30Q74 38 66 38H-66Q-74 38-74 30V12A12 12 0 0 0-74-12V-30Q-74-38-66-38Z" fill="${c}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><rect x="-66" y="-31" width="132" height="62" rx="4" fill="none" stroke="${GOLD}" stroke-width="2" opacity=".75"/><path d="M38-30V30" stroke="${INK}" stroke-width="2.8" stroke-dasharray="5 6" stroke-linecap="round"/>${kawaii(-12, -1, .84, mouth)}<path d="M56-6l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1Z" fill="${PINK}"/></g>`;
 const ART = {
-  // 唱歌的偶像：大頭、包包頭、蝴蝶結
-  singer: svg(`<path d="M112 0 22 272H278L188 0Z" fill="${PALE}" opacity=".7"/><ellipse cx="150" cy="276" rx="128" ry="18" fill="${INK}"/><ellipse cx="150" cy="268" rx="128" ry="18" fill="${TEAL}"/>
-    <g class="bob"><path d="M128 230V258M172 230V258" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><ellipse cx="124" cy="262" rx="14" ry="8" fill="${PINK}" stroke="${INK}" stroke-width="4"/><ellipse cx="176" cy="262" rx="14" ry="8" fill="${PINK}" stroke="${INK}" stroke-width="4"/>
-    <path d="M118 168Q150 156 182 168L204 236Q150 250 96 236Z" fill="${PINK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M98 228Q150 244 202 228" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M150 186l5 10 11 1-8 7 2 11-10-5-10 5 2-11-8-7 11-1Z" fill="${GOLD}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-    <g class="wave"><path d="M122 178 84 128" stroke="${INK}" stroke-width="19" stroke-linecap="round"/><path d="M122 178 84 128" stroke="${SKIN}" stroke-width="12" stroke-linecap="round"/><circle cx="82" cy="124" r="11" fill="${SKIN}" stroke="${INK}" stroke-width="4"/></g>
-    <path d="M178 180 206 164" stroke="${INK}" stroke-width="19" stroke-linecap="round"/><path d="M178 180 206 164" stroke="${SKIN}" stroke-width="12" stroke-linecap="round"/><path d="M196 150 212 172" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><circle cx="192" cy="144" r="12" fill="#C9CCE0" stroke="${INK}" stroke-width="4"/><circle cx="210" cy="166" r="10" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>
-    <circle cx="94" cy="54" r="24" fill="${INK}"/><circle cx="206" cy="54" r="24" fill="${INK}"/><ellipse cx="150" cy="104" rx="76" ry="70" fill="${INK}"/><circle cx="150" cy="112" r="62" fill="${SKIN}" stroke="${INK}" stroke-width="5"/>
-    <path d="M86 108Q86 42 150 40Q214 42 214 108Q196 74 172 80Q160 62 146 78Q124 66 104 84Q92 92 86 108Z" fill="${INK}"/>
-    ${heart(196, 36, 1.1)}${kawaii(150, 118, 1.15, 'open')}</g>
-    ${note(30, 96, PINK)}${note(246, 232, TEAL)}${spark(46, 196, 13, GOLD)}${spark(258, 80, 16, '#fff')}${spark(232, 22, 9, GOLD)}`),
-  // 兩張開心的門票
-  tickets: svg(`<g class="bob">${ticket(150, 96, -13, 1.45, PALE, 'cat')}</g><g class="bob2">${ticket(152, 196, 8, 1.6, '#fff', 'open')}</g>${spark(36, 40, 14, GOLD)}${spark(270, 254, 12)}${spark(262, 40, 9, GOLD)}${heart(40, 262, 1)}`),
-  // 會好奇的抽籤箱
-  box: svg(`<g class="bob">${ticket(100, 74, -26, .72, PALE)}${ticket(204, 66, 22, .72)}</g><g class="bob2">${ticket(152, 92, -4, .82, '#fff', 'open')}</g>
-    <path d="M52 140H248V256Q248 274 230 274H70Q52 274 52 256Z" fill="${PINK}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M38 118Q38 110 46 110H254Q262 110 262 118V146Q262 154 254 154H46Q38 154 38 146Z" fill="${TEAL}" stroke="${INK}" stroke-width="7"/><path d="M104 132H196" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
-    ${kawaii(150, 202, 1.5, 'smile')}<text x="272" y="96" font-size="44" font-weight="700" fill="${INK}" class="twinkle">?</text>${spark(24, 200, 12, GOLD)}`),
-  // 黃牛浣熊：眼罩、墨鏡推在頭上、一手的票
-  scalper: svg(`<path class="tail" d="M214 238Q284 238 278 176Q276 150 254 160Q262 206 214 210Z" fill="${FUR}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M262 166 276 172M270 190 278 194M258 214 266 224" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
-    <ellipse cx="150" cy="232" rx="72" ry="56" fill="${FUR}" stroke="${INK}" stroke-width="6"/><ellipse cx="150" cy="242" rx="42" ry="36" fill="#EEF0F8"/>
-    <circle cx="94" cy="64" r="24" fill="${FUR}" stroke="${INK}" stroke-width="5"/><circle cx="206" cy="64" r="24" fill="${FUR}" stroke="${INK}" stroke-width="5"/><circle cx="94" cy="64" r="11" fill="#5A5E78"/><circle cx="206" cy="64" r="11" fill="#5A5E78"/>
-    <ellipse cx="150" cy="124" rx="78" ry="68" fill="${FUR}" stroke="${INK}" stroke-width="6"/><path d="M72 122Q96 100 132 118Q150 128 168 118Q204 100 228 122Q218 146 186 142Q166 140 150 132Q134 140 114 142Q82 146 72 122Z" fill="#3B3650"/><ellipse cx="150" cy="156" rx="32" ry="22" fill="#EEF0F8"/>
-    <g class="blink"><circle cx="118" cy="124" r="11" fill="#fff"/><circle cx="182" cy="124" r="11" fill="#fff"/><circle cx="120" cy="126" r="7" fill="${INK}"/><circle cx="184" cy="126" r="7" fill="${INK}"/><circle cx="122" cy="122" r="2.6" fill="#fff"/><circle cx="186" cy="122" r="2.6" fill="#fff"/></g>
-    <ellipse cx="150" cy="146" rx="9" ry="6" fill="${INK}"/><path d="M136 160q7 8 14 0q7 8 14-2" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><ellipse cx="104" cy="152" rx="9" ry="5" fill="${BLUSH}"/><ellipse cx="196" cy="152" rx="9" ry="5" fill="${BLUSH}"/>
-    <path d="M100 80H138V92Q138 102 128 102H110Q100 102 100 92ZM162 80H200V92Q200 102 190 102H172Q162 102 162 92Z" fill="${INK}"/><path d="M138 86H162" stroke="${INK}" stroke-width="5"/><path d="M108 86 116 86M170 86 178 86" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-    <g class="wave">${ticket(64, 196, -30, .48)}${ticket(58, 222, -8, .48, PALE)}${ticket(66, 246, 14, .48)}</g><circle cx="88" cy="226" r="15" fill="${FUR}" stroke="${INK}" stroke-width="5"/><circle cx="212" cy="226" r="15" fill="${FUR}" stroke="${INK}" stroke-width="5"/>
-    <text x="214" y="34" font-size="30" font-weight="700" fill="${PINK}" stroke="${INK}" stroke-width="1.5" class="twinkle">$$</text>`),
-  // 會敲的拍賣槌
-  gavel: svg(`<ellipse cx="96" cy="262" rx="84" ry="18" fill="${INK}"/><path d="M28 228Q28 216 40 216H152Q164 216 164 228V250H28Z" fill="${PINK}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
-    <g class="knock"><path d="M158 118 258 240" stroke="${INK}" stroke-width="26" stroke-linecap="round"/><path d="M158 118 258 240" stroke="#E7A35A" stroke-width="13" stroke-linecap="round"/><rect x="56" y="58" width="150" height="86" rx="26" fill="#E7A35A" stroke="${INK}" stroke-width="7"/><rect x="40" y="50" width="34" height="102" rx="14" fill="${TEAL}" stroke="${INK}" stroke-width="7"/><rect x="188" y="50" width="34" height="102" rx="14" fill="${TEAL}" stroke="${INK}" stroke-width="7"/>${kawaii(131, 96, 1.05, 'cat')}</g>
-    <text x="18" y="196" font-size="34" font-weight="700" fill="${PINK}" stroke="${INK}" stroke-width="1.5" class="twinkle">咚！</text>${spark(186, 196, 12, GOLD)}${spark(270, 40, 10, GOLD)}`),
-  // 天平：錢和愛心都在笑
-  scale: svg(`<path d="M150 56V250M100 258H200" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><g class="tilt"><path d="M46 88H254" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M58 90 26 178M58 90 90 178M242 90 210 178M242 90 274 178" stroke="${INK}" stroke-width="4"/><path d="M14 178H102Q94 214 58 214T14 178Z" fill="${TEAL}" stroke="${INK}" stroke-width="6"/><path d="M198 178H286Q278 214 242 214T198 178Z" fill="${PINK}" stroke="${INK}" stroke-width="6"/>
-    <circle cx="58" cy="148" r="30" fill="${GOLD}" stroke="${INK}" stroke-width="6"/>${kawaii(58, 146, .62, 'smile')}<path d="M242 182C196 150 216 116 242 136C268 116 288 150 242 182Z" fill="${PINK}" stroke="${INK}" stroke-width="5"/>${kawaii(242, 144, .55, 'cat')}</g>
-    <circle cx="150" cy="52" r="16" fill="#fff" stroke="${INK}" stroke-width="7"/>${spark(150, 14, 10, GOLD)}`),
-  // 投票箱：門票投進去
-  vote: svg(`<g class="bob">${ticket(150, 74, -8, 1, '#fff', 'open')}</g><path d="M50 150H250V256Q250 274 232 274H68Q50 274 50 256Z" fill="${TEAL}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M36 126Q36 118 44 118H256Q264 118 264 126V152Q264 160 256 160H44Q36 160 36 152Z" fill="${PINK}" stroke="${INK}" stroke-width="7"/><path d="M94 139H206" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
-    ${kawaii(150, 208, 1.4, 'smile')}${heart(40, 92, 1.1)}${spark(266, 84, 13, GOLD)}`),
-  // 會笑的獎盃
-  trophy: svg(`<path d="M90 70H44Q40 136 104 146M210 70H256Q260 136 196 146" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><path d="M80 44H220Q222 172 150 180Q78 172 80 44Z" fill="${GOLD}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M104 60Q104 120 124 150" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/>${kawaii(152, 106, 1.2, 'open')}<path d="M150 180V222" stroke="${INK}" stroke-width="20"/><rect x="94" y="222" width="112" height="42" rx="10" fill="${PINK}" stroke="${INK}" stroke-width="7"/>${spark(40, 210, 14, '#fff')}${spark(262, 206, 12, GOLD)}${spark(150, 18, 12, '#fff')}`)
+  // 軟萌麻糬臉唱歌小女孩：自然人體比例、雙側邊線手腳、手指與裙擺皺摺
+  singer: svg(`<defs><linearGradient id="gBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FFFDF0" stop-opacity=".85"/><stop offset="100%" stop-color="#FFF6D6" stop-opacity=".12"/></linearGradient></defs>
+    <path d="M106 0 22 276H278L194 0Z" fill="url(#gBeam)"/><ellipse cx="150" cy="276" rx="88" ry="11" fill="${INK}" opacity=".16"/>
+    <g class="bob">
+      <!-- 耳下蓬鬆雙馬尾與粉紅髮圈 -->
+      <path class="wave" d="M84 126C62 128 54 154 68 170C78 164 88 156 92 140Z" fill="#5D3F33" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="M216 126C238 128 246 154 232 170C222 164 212 156 208 140Z" fill="#5D3F33" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>
+      <circle cx="88" cy="133" r="6" fill="${BLUSH}" stroke="${INK}" stroke-width="2.4"/><circle cx="212" cy="133" r="6" fill="${BLUSH}" stroke="${INK}" stroke-width="2.4"/>
+      <!-- 自然微八字雙腿（大腿微弧、腳踝收細、白短襪、圓頭小皮鞋） -->
+      <path d="M130 232Q125 248 122 258L134 258Q138 246 141 232Z" fill="${SKIN}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M170 232Q175 248 178 258L166 258Q162 246 159 232Z" fill="${SKIN}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M121 255H135V263H120Z" fill="#FFFDF8" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M165 255H179V263H166Z" fill="#FFFDF8" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M114 266C114 259 124 258 135 262C138 265 137 271 131 271H118C114 271 114 268 114 266Z" fill="${PINK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M186 266C186 259 176 258 165 262C162 265 163 271 169 271H182C186 271 186 268 186 266Z" fill="${PINK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <!-- 蓬蓬百褶演出短裙（帶褶皺線） -->
+      <path d="M118 202H182L198 236Q174 244 150 241Q126 244 102 236Z" fill="${PINK}" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="M132 204 124 238M150 204V240M168 204 176 238" stroke="#D1565E" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+      <!-- 揮舞的左手：袖子、手肘微彎小手臂、握住麥克風的手指 -->
+      <g class="wave">
+        <path d="M118 168Q98 162 84 144L74 152Q90 174 114 182Z" fill="${SKIN}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M122 164Q108 160 100 168L108 182Q118 180 124 174Z" fill="#FFFDF7" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M68 124 84 152" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/><circle cx="64" cy="116" r="10.5" fill="#D5DCE0" stroke="${INK}" stroke-width="3"/><path d="M56 116H72" stroke="#8C97A0" stroke-width="2"/>
+        <path d="M70 144C66 138 74 132 81 136C86 139 85 148 79 151C74 153 71 149 70 144Z" fill="${SKIN}" stroke="${INK}" stroke-width="2.8"/>
+        <path d="M75 137Q80 140 77 146" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <!-- 脖子與奶油白小襯衫＋星星領結 -->
+      <rect x="142" y="148" width="16" height="16" rx="6" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>
+      <path d="M120 162Q150 156 180 162L185 204Q150 210 115 204Z" fill="#FFFDF7" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="M138 160Q150 172 162 160" fill="none" stroke="${PINK}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M150 170l4 7.5 8.5 1-6 5.5 1.8 8.5-8.3-3.8-8.3 3.8 1.8-8.5-6-5.5 8.5-1Z" fill="${GOLD}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+      <!-- 握拳加油的右手：袖子、微彎手肘、看得到大拇指的小拳頭 -->
+      <path d="M182 168Q202 172 206 190L193 194Q190 182 178 178Z" fill="${SKIN}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M178 164Q192 162 198 174L186 182Q178 178 176 172Z" fill="#FFFDF7" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M192 188C194 182 205 182 208 189C210 195 204 201 197 200C191 199 190 193 192 188Z" fill="${SKIN}" stroke="${INK}" stroke-width="2.8"/>
+      <path d="M194 191Q199 190 201 195" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+      <!-- 頭髮後層與呆毛 -->
+      <path d="M148 34Q158 18 170 26Q158 32 154 40" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>
+      <ellipse cx="150" cy="96" rx="64" ry="58" fill="#5D3F33" stroke="${INK}" stroke-width="3.8"/>
+      <!-- 左右圓耳朵 -->
+      <circle cx="88" cy="122" r="12" fill="${SKIN}" stroke="${INK}" stroke-width="3.4"/><circle cx="212" cy="122" r="12" fill="${SKIN}" stroke="${INK}" stroke-width="3.4"/>
+      <!-- 麻糬寬臉：上窄下寬、臉頰鼓鼓 -->
+      <path d="M93 102C91 74 116 60 150 60C184 60 209 74 207 102C214 128 205 154 150 156C95 154 86 128 93 102Z" fill="${SKIN}" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/>
+      <!-- 瀏海波浪分縷與髮絲高光 -->
+      <path d="M90 108C90 62 120 46 150 46C180 46 210 62 210 108C198 86 184 94 174 84C164 96 154 82 146 92C134 80 120 96 110 86C100 94 94 100 90 108Z" fill="#5D3F33" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M112 64Q136 52 166 58" fill="none" stroke="#855E4E" stroke-width="3.5" stroke-linecap="round" opacity=".65"/>
+      <!-- 原創星星舞台髮飾 -->
+      <path d="M188 62l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.5-7 3.5 1.5-7.5-5.5-5 7.5-1Z" fill="${GOLD}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+      <!-- 超低五官豆豆眼＋超大粉紅腮紅 -->
+      <g class="blink">
+        <path d="M120 112Q126 108 131 112" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round"/><path d="M169 112Q174 108 180 112" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round"/>
+        <ellipse cx="126" cy="123" rx="5.2" ry="6.8" fill="#3B231A"/><ellipse cx="174" cy="123" rx="5.2" ry="6.8" fill="#3B231A"/>
+        <circle cx="127.5" cy="120.5" r="1.6" fill="#fff" opacity=".85"/><circle cx="175.5" cy="120.5" r="1.6" fill="#fff" opacity=".85"/>
+      </g>
+      <ellipse cx="106" cy="134" rx="13.5" ry="9.5" fill="${BLUSH}" opacity=".82"/><ellipse cx="194" cy="134" rx="13.5" ry="9.5" fill="${BLUSH}" opacity=".82"/>
+      <path d="M144 130Q150 137 156 130" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    ${note(28, 102, PINK)}${note(248, 226, TEAL)}${spark(46, 196, 10, GOLD)}${spark(258, 84, 12, '#FFFDF5')}${spark(228, 26, 8, GOLD)}`),
+  // 兩張軟萌門票
+  tickets: svg(`<g class="bob">${ticket(150, 96, -12, 1.4, PALE, 'cat')}</g><g class="bob2">${ticket(152, 196, 7, 1.55, '#FFFDF8', 'open')}</g>${spark(36, 40, 12, GOLD)}${spark(270, 254, 10)}${spark(262, 40, 8, GOLD)}${heart(40, 260, .95)}`),
+  // 抽籤箱
+  box: svg(`<g class="bob">${ticket(100, 74, -24, .7, PALE)}${ticket(204, 66, 20, .7)}</g><g class="bob2">${ticket(152, 92, -4, .8, '#FFFDF8', 'open')}</g>
+    <path d="M52 140H248V256Q248 274 230 274H70Q52 274 52 256Z" fill="${PINK}" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"/><path d="M38 118Q38 110 46 110H254Q262 110 262 118V146Q262 154 254 154H46Q38 154 38 146Z" fill="${TEAL}" stroke="${INK}" stroke-width="4.2"/><path d="M104 132H196" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+    ${kawaii(150, 204, 1.35, 'smile')}<text x="272" y="96" font-size="42" font-weight="700" fill="${INK}" class="twinkle">?</text>${spark(24, 200, 10, GOLD)}`),
+  // 軟萌麻糬臉黃牛小浣熊
+  scalper: svg(`<path class="tail" d="M214 238Q284 238 278 176Q276 150 254 160Q262 206 214 210Z" fill="${FUR}" stroke="${INK}" stroke-width="3.8" stroke-linejoin="round"/><path d="M262 166 276 172M270 190 278 194M258 214 266 224" stroke="#52463E" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="150" cy="232" rx="68" ry="52" fill="${FUR}" stroke="${INK}" stroke-width="4"/><ellipse cx="150" cy="242" rx="40" ry="32" fill="#FAF4EA"/>
+    <path d="M118 188Q150 202 182 188L174 206Q150 212 126 206Z" fill="${PINK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="96" cy="70" r="20" fill="${FUR}" stroke="${INK}" stroke-width="3.8"/><circle cx="204" cy="70" r="20" fill="${FUR}" stroke="${INK}" stroke-width="3.8"/><circle cx="96" cy="70" r="9" fill="#63574F"/><circle cx="204" cy="70" r="9" fill="#63574F"/>
+    <path d="M80 116C78 78 110 64 150 64C190 64 222 78 220 116C228 152 212 184 150 186C88 184 72 152 80 116Z" fill="${FUR}" stroke="${INK}" stroke-width="4"/>
+    <path d="M78 134Q102 114 134 130Q150 138 166 130Q198 114 222 134Q212 154 184 150Q166 148 150 140Q134 148 116 150Q88 154 78 134Z" fill="#52463E"/><ellipse cx="150" cy="164" rx="30" ry="18" fill="#FAF4EA"/>
+    <g class="blink"><ellipse cx="122" cy="137" rx="6.5" ry="8" fill="#fff"/><ellipse cx="178" cy="137" rx="6.5" ry="8" fill="#fff"/><circle cx="123" cy="138" r="4.2" fill="#3B231A"/><circle cx="179" cy="138" r="4.2" fill="#3B231A"/><circle cx="124.5" cy="136" r="1.4" fill="#fff"/></g>
+    <ellipse cx="150" cy="154" rx="7.5" ry="5" fill="${INK}"/><path d="M140 164q5 5 10 0q5 5 10-1" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="100" cy="154" rx="12" ry="8" fill="${BLUSH}" opacity=".85"/><ellipse cx="200" cy="154" rx="12" ry="8" fill="${BLUSH}" opacity=".85"/>
+    <circle cx="122" cy="92" r="14" fill="#463E39" stroke="${INK}" stroke-width="3.2"/><circle cx="178" cy="92" r="14" fill="#463E39" stroke="${INK}" stroke-width="3.2"/><path d="M136 92H164" stroke="${INK}" stroke-width="3.5"/><path d="M114 86 122 94M170 86 178 94" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
+    <path d="M148 68Q164 44 184 52Q170 72 148 68Z" fill="#6BB373" stroke="${INK}" stroke-width="2.5"/>
+    <g class="wave">${ticket(64, 196, -28, .48)}${ticket(58, 222, -8, .48, PALE)}${ticket(66, 246, 14, .48)}</g><circle cx="88" cy="226" r="13" fill="${FUR}" stroke="${INK}" stroke-width="3.8"/><circle cx="212" cy="226" r="13" fill="${FUR}" stroke="${INK}" stroke-width="3.8"/>
+    <text x="214" y="34" font-size="28" font-weight="700" fill="${PINK}" stroke="${INK}" stroke-width="1.2" class="twinkle">$$</text>`),
+  // 原木拍賣槌
+  gavel: svg(`<ellipse cx="96" cy="262" rx="84" ry="16" fill="${INK}" opacity=".2"/><path d="M28 228Q28 216 40 216H152Q164 216 164 228V250H28Z" fill="${PINK}" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"/>
+    <g class="knock"><path d="M158 118 258 240" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="M158 118 258 240" stroke="${WOOD}" stroke-width="13" stroke-linecap="round"/><rect x="56" y="58" width="150" height="86" rx="26" fill="${WOOD}" stroke="${INK}" stroke-width="4.2"/><rect x="40" y="50" width="34" height="102" rx="14" fill="${TEAL}" stroke="${INK}" stroke-width="4.2"/><rect x="188" y="50" width="34" height="102" rx="14" fill="${TEAL}" stroke="${INK}" stroke-width="4.2"/>${kawaii(131, 98, .95, 'cat')}</g>
+    <text x="18" y="196" font-size="32" font-weight="700" fill="${PINK}" stroke="${INK}" stroke-width="1.2" class="twinkle">咚！</text>${spark(186, 196, 10, GOLD)}${spark(270, 40, 9, GOLD)}`),
+  // 天平
+  scale: svg(`<path d="M150 56V250M100 258H200" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><g class="tilt"><path d="M46 88H254" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M58 90 26 178M58 90 90 178M242 90 210 178M242 90 274 178" stroke="${INK}" stroke-width="3.2"/><path d="M14 178H102Q94 214 58 214T14 178Z" fill="${TEAL}" stroke="${INK}" stroke-width="4.2"/><path d="M198 178H286Q278 214 242 214T198 178Z" fill="${PINK}" stroke="${INK}" stroke-width="4.2"/>
+    <circle cx="58" cy="148" r="30" fill="${GOLD}" stroke="${INK}" stroke-width="4.2"/>${kawaii(58, 148, .58, 'smile')}<path d="M242 182C196 150 216 116 242 136C268 116 288 150 242 182Z" fill="${PINK}" stroke="${INK}" stroke-width="3.8"/>${kawaii(242, 146, .5, 'cat')}</g>
+    <circle cx="150" cy="52" r="15" fill="#FFFDF6" stroke="${INK}" stroke-width="4.2"/>${spark(150, 14, 9, GOLD)}`),
+  // 投票箱
+  vote: svg(`<g class="bob">${ticket(150, 74, -8, 1, '#FFFDF8', 'open')}</g><path d="M50 150H250V256Q250 274 232 274H68Q50 274 50 256Z" fill="${TEAL}" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"/><path d="M36 126Q36 118 44 118H256Q264 118 264 126V152Q264 160 256 160H44Q36 160 36 152Z" fill="${PINK}" stroke="${INK}" stroke-width="4.2"/><path d="M94 139H206" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+    ${kawaii(150, 210, 1.3, 'smile')}${heart(40, 92, 1)}${spark(266, 84, 11, GOLD)}`),
+  // 暖金獎盃
+  trophy: svg(`<path d="M90 70H44Q40 136 104 146M210 70H256Q260 136 196 146" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M80 44H220Q222 172 150 180Q78 172 80 44Z" fill="${GOLD}" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"/><path d="M104 60Q104 120 124 150" fill="none" stroke="#FFFDF6" stroke-width="7" stroke-linecap="round" opacity=".7"/>${kawaii(152, 108, 1.1, 'open')}<path d="M150 180V222" stroke="${INK}" stroke-width="16"/><rect x="94" y="222" width="112" height="42" rx="10" fill="${PINK}" stroke="${INK}" stroke-width="4.2"/>${spark(40, 210, 12, '#FFFDF5')}${spark(262, 206, 10, GOLD)}${spark(150, 18, 10, '#FFFDF5')}`)
 };
 // 需求圖：每個價格有多少人想買，虛線是票數
 const demand = (hist, K, n) => {
   const h = hist.slice(-6), w = v => v / n * 150, x = 100;
-  return `<svg viewBox="0 0 300 300" role="img" aria-label="每個價格想買的人數"><text x="0" y="22" font-size="19" font-weight="700" fill="${INK}">價格</text>${h.map((r, i) => `<text x="0" y="${70 + i * 41}" font-size="21" font-weight="700" fill="${INK}">${r.price.toLocaleString()}</text><rect x="${x}" y="${50 + i * 41}" width="${Math.max(2, w(r.n))}" height="28" fill="${r.n > K ? PINK : TEAL}"/><text x="${x + w(r.n) + 7}" y="${71 + i * 41}" font-size="21" font-weight="700" fill="${INK}">${r.n} 人</text>`).join('')}<path d="M${x + w(K)} 32V${50 + h.length * 41}" stroke="${INK}" stroke-width="4" stroke-dasharray="8 6"/><text x="${x + w(K)}" y="22" font-size="19" font-weight="700" text-anchor="middle" fill="${INK}">票 ${K} 張</text></svg>`;
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="每個價格想買的人數"><text x="0" y="22" font-size="19" font-weight="700" fill="#1B1436">價格</text>${h.map((r, i) => `<text x="0" y="${70 + i * 41}" font-size="21" font-weight="700" fill="#1B1436">${r.price.toLocaleString()}</text><rect x="${x}" y="${50 + i * 41}" width="${Math.max(2, w(r.n))}" height="28" rx="4" fill="${r.n > K ? PINK : TEAL}"/><text x="${x + w(r.n) + 7}" y="${71 + i * 41}" font-size="21" font-weight="700" fill="#1B1436">${r.n} 人</text>`).join('')}<path d="M${x + w(K)} 32V${50 + h.length * 41}" stroke="#1B1436" stroke-width="4" stroke-dasharray="8 6"/><text x="${x + w(K)}" y="22" font-size="19" font-weight="700" text-anchor="middle" fill="#1B1436">票 ${K} 張</text></svg>`;
 };
 // 成交價走勢，虛線是原價
 const trend = (trades, face) => {
   const v = trades.map(t => t.price), top = Math.max(...v, face) * 1.1, y = p => 262 - p / top * 220, x = i => 62 + (v.length < 2 ? 110 : i / (v.length - 1) * 220);
-  return `<svg viewBox="0 0 300 300" role="img" aria-label="成交價走勢"><text x="0" y="20" font-size="20" font-weight="700" fill="${INK}">成交價走勢</text><path d="M58 34V262H292" fill="none" stroke="${INK}" stroke-width="4"/><path d="M58 ${y(face)}H292" stroke="${INK}" stroke-width="3" stroke-dasharray="8 6"/><text x="0" y="${y(face) + 6}" font-size="17" font-weight="700" fill="${INK}">原價</text><path d="M${v.map((p, i) => x(i) + ' ' + y(p)).join('L')}" fill="none" stroke="${PINK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(v.length - 1)}" cy="${y(v[v.length - 1])}" r="9" fill="${PINK}" stroke="${INK}" stroke-width="4"/><text x="175" y="290" font-size="18" text-anchor="middle" fill="${INK}">共 ${v.length} 筆，由左到右</text></svg>`;
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="成交價走勢"><text x="0" y="20" font-size="20" font-weight="700" fill="#1B1436">成交價走勢</text><path d="M58 34V262H292" fill="none" stroke="#1B1436" stroke-width="4"/><path d="M58 ${y(face)}H292" stroke="#1B1436" stroke-width="3" stroke-dasharray="8 6"/><text x="0" y="${y(face) + 6}" font-size="17" font-weight="700" fill="#1B1436">原價</text><path d="M${v.map((p, i) => x(i) + ' ' + y(p)).join('L')}" fill="none" stroke="${PINK}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(v.length - 1)}" cy="${y(v[v.length - 1])}" r="9" fill="${PINK}" stroke="#1B1436" stroke-width="3.5"/><text x="175" y="290" font-size="18" text-anchor="middle" fill="#1B1436">共 ${v.length} 筆，由左到右</text></svg>`;
 };
-const CROWN = `<svg class="crown" viewBox="0 0 120 84" aria-hidden="true"><path d="M12 74 6 22 36 46 60 8 84 46 114 22 108 74Z" fill="#FFB400" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><circle cx="60" cy="54" r="9" fill="${PINK}" stroke="${INK}" stroke-width="3"/><circle cx="63" cy="51" r="2.5" fill="#fff"/><circle cx="32" cy="60" r="6" fill="${TEAL}"/><circle cx="88" cy="60" r="6" fill="${TEAL}"/></svg>`;
-// 觀眾席：一排人頭、舉起的手和螢光棒
+const CROWN = `<svg class="crown" viewBox="0 0 120 84" aria-hidden="true"><path d="M12 74 6 22 36 46 60 8 84 46 114 22 108 74Z" fill="${GOLD}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="60" cy="54" r="9" fill="${PINK}" stroke="${INK}" stroke-width="2.5"/><circle cx="63" cy="51" r="2.5" fill="#fff"/><circle cx="32" cy="60" r="6" fill="${TEAL}" stroke="${INK}" stroke-width="1.8"/><circle cx="88" cy="60" r="6" fill="${TEAL}" stroke="${INK}" stroke-width="1.8"/></svg>`;
+// 觀眾席：溫暖剪影、戴帽與動物耳小觀眾與發光螢光棒
 const crowd = () => {
-  let s = ''; const c = [PINK, TEAL, '#fff'];
-  for (let i = 0; i < 41; i++) { const x = i * 40 + 8, h = [34, 22, 29, 17, 26][i % 5], y = 88 - h; s += `<circle cx="${x}" cy="${y}" r="17"/><rect x="${x - 25}" y="${100 - h}" width="50" height="60" rx="22"/>` + (i % 3 === 0 ? `<path d="M${x - 15} ${y - 6}l2-17 10 9zM${x + 15} ${y - 6}l-2-17-10 9z"/>` : i % 5 === 2 ? `<ellipse cx="${x - 7}" cy="${y - 22}" rx="5" ry="14"/><ellipse cx="${x + 7}" cy="${y - 22}" rx="5" ry="14"/>` : ''); if (i % 4 === 1) s += `<path d="M${x + 20} 92 ${x + 25} 40" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M${x + 25} 38 ${x + 31} 8" stroke="${c[i % 3]}" stroke-width="8" stroke-linecap="round"/><path d="M${x + 31} 4c-6-6-12 0-6 5l6 5 6-5c6-5 0-11-6-5z" fill="${c[i % 3]}"/>`; }
-  return `<svg viewBox="0 0 1600 110" preserveAspectRatio="none" fill="${INK}" aria-hidden="true">${s}</svg>`;
+  let s = ''; const c = [PINK, TEAL, '#FFF6DC'];
+  for (let i = 0; i < 41; i++) {
+    const x = i * 40 + 8, h = [34, 22, 29, 17, 26][i % 5], y = 88 - h;
+    s += `<circle cx="${x}" cy="${y}" r="17"/><rect x="${x - 25}" y="${100 - h}" width="50" height="60" rx="22"/>`;
+    if (i % 3 === 0) s += `<path d="M${x - 15} ${y - 6}l2-17 10 9zM${x + 15} ${y - 6}l-2-17-10 9z"/>`;
+    else if (i % 5 === 2) s += `<ellipse cx="${x - 7}" cy="${y - 22}" rx="5" ry="14"/><ellipse cx="${x + 7}" cy="${y - 22}" rx="5" ry="14"/>`;
+    else if (i % 7 === 4) s += `<ellipse cx="${x}" cy="${y - 11}" rx="23" ry="5"/><path d="M${x - 12} ${y - 12}Q${x} ${y - 26} ${x + 12} ${y - 12}Z"/>`;
+    if (i % 4 === 1) s += `<path d="M${x + 20} 92 ${x + 25} 40" stroke="#2D213F" stroke-width="9" stroke-linecap="round"/><path d="M${x + 25} 38 ${x + 31} 8" stroke="${c[i % 3]}" stroke-width="7" stroke-linecap="round"/><path d="M${x + 31} 4c-6-6-12 0-6 5l6 5 6-5c6-5 0-11-6-5z" fill="${c[i % 3]}"/>`;
+  }
+  return `<svg viewBox="0 0 1600 110" preserveAspectRatio="none" fill="#2D213F" aria-hidden="true">${s}</svg>`;
 };
 
 </script><script>
@@ -2669,23 +2742,27 @@ window.fetch = async (u, o) => {
 </script><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Huninn&display=swap">
 <style>
 *{box-sizing:border-box}
-html{font-size:min(1.25vw,2.22vh)}
-body{margin:0;height:100vh;overflow:hidden;background:#FFC93C;color:#1B1436;font-family:"Fredoka","Huninn","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.5;display:grid;grid-template-rows:1fr auto}
-#beams{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+html{font-size:min(1.25vw,2.222vh);height:100%;margin:0;background:#1B1436;display:grid;place-items:center}
+body{position:relative;isolation:isolate;margin:0;width:min(100vw,177.778vh);height:min(56.25vw,100vh);overflow:hidden;background:#FFC93C;color:#1B1436;font-family:"Fredoka","Huninn","Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.5;display:grid;grid-template-rows:1fr auto}
+#beams{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
 #beams path{fill:#FFDB78;transform-origin:50% 0;animation:sway 9s ease-in-out infinite alternate}
 #beams path:nth-child(2){animation-duration:12s;animation-direction:alternate-reverse}
 main{position:relative;padding:2.2rem 4.5rem 5.2rem;display:flex;flex-direction:column;gap:1.2rem;min-height:0}
 h1{font-size:3.6rem;line-height:1.25;margin:0;font-weight:800}
 p{margin:0;font-size:2.1rem}
-#art{position:fixed;right:4rem;top:8.5rem;width:20rem;height:20rem}
+#art{position:absolute;right:4rem;top:8.5rem;width:20rem;height:20rem}
 #art svg{width:100%;height:100%;overflow:visible}
 .tip #art{top:7rem;width:17.5rem;height:17.5rem}
-.ph-lobby #art{width:25rem;height:25rem;right:3.5rem;top:7rem}
-#crowd{position:fixed;left:0;right:0;bottom:4.8rem;height:4.4rem;pointer-events:none}
+.ph-lobby #art{width:25rem;height:25rem;right:3.5rem;top:7.5rem}
+.ph-lobby .row{margin:auto 0}
+#crowd{position:absolute;left:0;right:0;bottom:4.8rem;height:4.4rem;pointer-events:none}
 #crowd svg{display:block;width:100%;height:100%}
 #fans{position:absolute;left:2rem;right:2rem;bottom:1.1rem;display:flex;justify-content:space-around;font-size:2.7rem;line-height:1}
-#fans span{animation:pop .4s ease-out}
+#fans span{animation:pop .4s ease-out;display:inline-flex;align-items:center}
 #fans span:nth-child(odd){transform:translateY(-.7rem)}
+.av{display:inline-block;width:1.22em;height:1.22em;vertical-align:-.22em;flex:none}
+.who .av{width:1em;height:1em;vertical-align:middle;filter:drop-shadow(0 .22rem 0 rgba(74,55,40,.18))}
+#fans .av{width:1.15em;height:1.15em;vertical-align:0}
 footer{position:relative;background:#1B1436;color:#fff;display:flex;gap:1rem;align-items:center;height:4.9rem;padding:0 4.5rem;font-size:1.3rem}
 footer span{flex:1}
 button{font:inherit;font-weight:700;padding:.5rem 1.4rem;border:2px solid #fff;border-radius:.5rem;background:transparent;color:#fff;cursor:pointer}
@@ -2808,7 +2885,7 @@ $('crowd').insertAdjacentHTML('beforeend', crowd());
 function fans(n) { // 觀眾席的動物，最多 22 隻
   const box = $('fans'), want = Math.min(n, 22), list = Object.values(FACES);
   while (box.children.length > want) box.lastChild.remove();
-  while (box.children.length < want) { const e = document.createElement('span'); e.textContent = list[box.children.length % list.length]; box.append(e); }
+  while (box.children.length < want) { const e = document.createElement('span'); e.innerHTML = list[box.children.length % list.length]; box.append(e); }
 }
 function draw() {
   const s = S, live = s.phase === 'auction' && !s.closed, { left, ...rest } = s;
